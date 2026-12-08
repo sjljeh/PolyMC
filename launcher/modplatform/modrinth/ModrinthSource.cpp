@@ -216,8 +216,14 @@ public:
 private:
     void onPageFinished()
     {
+        if (!m_page_job->wasSuccessful())
+        {
+            deleteLater();
+            return;
+        }
+
         auto url = declaredIconUrl();
-        if (!m_page_job->wasSuccessful() || !url.isValid())
+        if (!url.isValid())
         {
             deleteLater();
             return;
@@ -309,8 +315,16 @@ private:
 
             if (rank > best_rank)
             {
+                auto candidate = page_url.resolved(QUrl(href));
+                auto scheme = candidate.scheme();
+                if (!candidate.isValid() ||
+                    (scheme.compare("http", Qt::CaseInsensitive) != 0 &&
+                     scheme.compare("https", Qt::CaseInsensitive) != 0))
+                {
+                    continue;
+                }
                 best_rank = rank;
-                best = page_url.resolved(QUrl(href));
+                best = candidate;
             }
         }
 
