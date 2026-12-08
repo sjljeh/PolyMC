@@ -196,12 +196,13 @@ void ModrinthSourceDialog::test()
     }
 
     stopTest();
-    auto entered = source();
+    m_tested_source = source();
 
     m_search_result.clear();
-    m_test_result->setText(tr("Connecting to %1...").arg(entered.api_url));
-    m_search_reply =
-        get(QUrl(entered.api_url + "/search?limit=1"), entered.token);
+    m_test_result->setText(
+        tr("Connecting to %1...").arg(m_tested_source.api_url));
+    m_search_reply = get(QUrl(m_tested_source.api_url + "/search?limit=1"),
+                         m_tested_source.token);
     connect(m_search_reply, &QNetworkReply::finished, this,
             &ModrinthSourceDialog::onSearchFinished);
 }
@@ -238,10 +239,10 @@ void ModrinthSourceDialog::onSearchFinished()
                          nullptr, obj.value("total_hits").toInt());
     m_test_result->setText(m_search_result);
 
-    auto entered = source();
-    if (!entered.token.isEmpty())
+    if (!m_tested_source.token.isEmpty())
     {
-        m_user_reply = get(QUrl(entered.api_url + "/user"), entered.token);
+        m_user_reply = get(QUrl(m_tested_source.api_url + "/user"),
+                           m_tested_source.token);
         connect(m_user_reply, &QNetworkReply::finished, this,
                 &ModrinthSourceDialog::onUserFinished);
     }
@@ -294,6 +295,7 @@ void ModrinthSourceDialog::stopTest()
     }
     m_search_reply = nullptr;
     m_user_reply = nullptr;
+    m_tested_source = {};
 }
 
 #include "moc_ModrinthSourceDialog.cpp"
