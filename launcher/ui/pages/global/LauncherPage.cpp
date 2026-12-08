@@ -150,7 +150,7 @@ void LauncherPage::on_instDirBrowseBtn_clicked()
         QString cooked_dir = FS::NormalizePath(raw_dir);
         if (FS::checkProblemticPathJava(QDir(cooked_dir)))
         {
-            QMessageBox warning;
+            QMessageBox warning(this);
             warning.setText(
                 tr("You're trying to specify an instance folder which\'s path "
                    "contains at least one \'!\'. "
@@ -160,16 +160,16 @@ void LauncherPage::on_instDirBrowseBtn_clicked()
                 tr("Do you really want to use this path? "
                    "Selecting \"No\" will close this and not alter your "
                    "instance path."));
-            warning.setStandardButtons(QMessageBox::Ok | QMessageBox::Cancel);
+            warning.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
             int result = warning.exec();
-            if (result != QMessageBox::Ok)
+            if (result != QMessageBox::Yes)
             {
                 break;
             }
         }
         else if (APPLICATION->isFlatpak() && raw_dir.startsWith("/run/user"))
         {
-            QMessageBox warning;
+            QMessageBox warning(this);
             warning.setText(tr(
                 "You're trying to specify an instance folder "
                 "which was granted temporaily via Flatpak.\n"

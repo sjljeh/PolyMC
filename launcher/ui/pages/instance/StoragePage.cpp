@@ -52,9 +52,9 @@ StoragePage::StoragePage(BaseInstance* inst, QWidget* parent)
     ui->setupUi(this);
 
     m_confirmation_box = new QMessageBox(this);
-    m_confirmation_box->setWindowTitle("Confirmation");
+    m_confirmation_box->setWindowTitle(tr("Confirmation"));
     m_confirmation_box->setIcon(QMessageBox::Warning);
-    m_confirmation_box->setText("Are you sure you want to proceed?");
+    m_confirmation_box->setText(tr("Are you sure you want to proceed?"));
     m_confirmation_box->setStandardButtons(QMessageBox::Yes);
     m_confirmation_box->addButton(QMessageBox::No);
     m_confirmation_box->setDefaultButton(QMessageBox::No);
@@ -144,6 +144,11 @@ bool StoragePage::apply()
 void StoragePage::retranslate()
 {
     ui->retranslateUi(this);
+    if (m_confirmation_box)
+    {
+        m_confirmation_box->setWindowTitle(tr("Confirmation"));
+        m_confirmation_box->setText(tr("Are you sure you want to proceed?"));
+    }
 }
 
 void StoragePage::handleClearScreenshotsButton()
@@ -211,11 +216,11 @@ void StoragePage::updateCalculations()
     ui->label_remaining->setText(locale.formattedDataSize(size_remaining));
 
     m_series->clear();
-    m_series->append("Resource packs", size_resource_packs);
-    m_series->append("Mods", size_mods);
-    m_series->append("Saves", size_saves);
-    m_series->append("Screenshots", size_screenshots);
-    m_series->append("Logs", size_logs);
+    m_series->append(tr("Resource packs"), size_resource_packs);
+    m_series->append(tr("Mods"), size_mods);
+    m_series->append(tr("Saves"), size_saves);
+    m_series->append(tr("Screenshots"), size_screenshots);
+    m_series->append(tr("Logs"), size_logs);
 
     m_chart_view->setChart(m_chart);
     for (auto slice : m_series->slices())
