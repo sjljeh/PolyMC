@@ -454,11 +454,11 @@ bool ExportInstanceDialog::doExport()
     }
     if (QFile::exists(output))
     {
-        int ret = QMessageBox::question(
+        auto ret = QMessageBox::question(
             this, tr("Overwrite?"),
             tr("This file already exists. Do you want to overwrite it?"),
-            QMessageBox::No, QMessageBox::Yes);
-        if (ret == QMessageBox::No)
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (ret != QMessageBox::Yes)
         {
             return false;
         }
