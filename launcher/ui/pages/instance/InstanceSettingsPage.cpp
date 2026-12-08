@@ -127,11 +127,15 @@ void InstanceSettingsPage::globalSettingsButtonClicked(bool)
         case 0:
             APPLICATION->ShowGlobalSettings(this, "java-settings");
             return;
-        case 1:
-            APPLICATION->ShowGlobalSettings(this, "minecraft-settings");
-            return;
         case 2:
             APPLICATION->ShowGlobalSettings(this, "custom-commands");
+            return;
+        case 1:
+        case 3:
+        case 4:
+        case 5:
+        default:
+            APPLICATION->ShowGlobalSettings(this, "minecraft-settings");
             return;
     }
 }
