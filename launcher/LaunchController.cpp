@@ -309,6 +309,7 @@ void LaunchController::login()
                 // This means some sort of soft error that we can fix with a
                 // refresh ... so let's refresh.
             case AccountState::Unchecked:
+            case AccountState::Queued:
             {
                 m_accountToUse->refresh();
                 [[fallthrough]];
@@ -325,13 +326,6 @@ void LaunchController::login()
                 auto task = m_accountToUse->currentTask();
                 progDialog.execWithTask(task.get());
                 continue;
-            }
-            case AccountState::Queued:
-            {
-                // FIXME: this is missing - the meaning is that the account is
-                // queued for refresh and we should wait for that
-                qWarning() << "AccountState::Queued is not implemented";
-                return;
             }
             case AccountState::Expired:
             {
