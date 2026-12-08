@@ -107,6 +107,10 @@ void ModFolderLoadTask::executeTask()
                     mod->setStatus(ModStatus::Installed);
                     mods.erase(it);
                 }
+                else
+                {
+                    mod->setStatus(ModStatus::NoMetadata);
+                }
                 mods[id] = std::move(mod);
             }
             else
