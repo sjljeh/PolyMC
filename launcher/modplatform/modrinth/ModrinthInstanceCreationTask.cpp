@@ -149,48 +149,57 @@ bool ModrinthCreationTask::updateInstance()
         parseManifest(old_index_path, old_files, false, false);
 
         // Let's remove all duplicated, identical resources!
-        auto files_iterator = m_files.begin();
-    begin:
-        while (files_iterator != m_files.end())
+        QHash<QString, std::vector<size_t>> old_by_path;
+        for (size_t i = 0; i < old_files.size(); ++i)
         {
-            auto const& file = *files_iterator;
-
-            auto old_files_iterator = old_files.begin();
-            while (old_files_iterator != old_files.end())
-            {
-                auto const& old_file = *old_files_iterator;
-
-                if (old_file.hash == file.hash)
-                {
-                    qDebug() << "Removed file at" << file.path
-                             << "from list of downloads";
-                    files_iterator = m_files.erase(files_iterator);
-                    old_files_iterator = old_files.erase(old_files_iterator);
-                    goto begin;  // Sorry :c
-                }
-
-                old_files_iterator++;
-            }
-
-            files_iterator++;
+            old_by_path[old_files[i].path].push_back(i);
         }
+
+        std::vector<bool> old_kept(old_files.size(), false);
+        std::vector<Modrinth::File> files_to_download;
+        files_to_download.reserve(m_files.size());
+
+        for (auto& file : m_files)
+        {
+            bool matched = false;
+            auto it = old_by_path.find(file.path);
+            if (it != old_by_path.end())
+            {
+                for (size_t idx : it.value())
+                {
+                    const auto& old_file = old_files[idx];
+                    if (!old_kept[idx] &&
+                        old_file.hashAlgorithm == file.hashAlgorithm &&
+                        old_file.hash == file.hash)
+                    {
+                        qDebug() << "Removed file at" << file.path
+                                 << "from list of downloads";
+                        old_kept[idx] = true;
+                        matched = true;
+                        break;
+                    }
+                }
+            }
+            if (!matched)
+            {
+                files_to_download.push_back(std::move(file));
+            }
+        }
+        m_files = std::move(files_to_download);
 
         QDir old_minecraft_dir(inst->gameRoot());
 
         // Some files were removed from the old version, and some will be
         // downloaded in an updated version, so we're fine removing them!
-        if (!old_files.empty())
+        for (size_t i = 0; i < old_files.size(); ++i)
         {
-            for (auto const& file : old_files)
+            if (old_kept[i] || old_files[i].path.isEmpty())
             {
-                if (file.path.isEmpty())
-                {
-                    continue;
-                }
-                qDebug() << "Scheduling" << file.path << "for removal";
-                m_files_to_remove.append(
-                    old_minecraft_dir.absoluteFilePath(file.path));
+                continue;
             }
+            qDebug() << "Scheduling" << old_files[i].path << "for removal";
+            m_files_to_remove.append(
+                old_minecraft_dir.absoluteFilePath(old_files[i].path));
         }
 
         // We will remove all the previous overrides, to prevent duplicate
