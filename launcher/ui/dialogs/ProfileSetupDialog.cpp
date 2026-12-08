@@ -153,7 +153,7 @@ void ProfileSetupDialog::scheduleCheck(const QString& name)
 
 void ProfileSetupDialog::startCheck()
 {
-    if (isChecking)
+    if (isChecking || isWorking)
     {
         return;
     }
@@ -200,7 +200,16 @@ void ProfileSetupDialog::checkFinished(
 )
 {
     auto requestor = qobject_cast<AuthRequest*>(QObject::sender());
-    requestor->deleteLater();
+    if (requestor)
+    {
+        requestor->deleteLater();
+    }
+
+    if (isWorking)
+    {
+        isChecking = false;
+        return;
+    }
 
     // The name was changed while it was being checked, so this result is
     // outdated. Don't show it (OK would create the old name), check the current
@@ -260,6 +269,9 @@ void ProfileSetupDialog::setupProfile(const QString& profileName)
         return;
     }
 
+    checkStartTimer.stop();
+    queuedCheck.clear();
+
     auto token = m_accountToSetup->accessToken();
 
     auto url = QString("https://api.minecraftservices.com/minecraft/profile");
@@ -278,8 +290,9 @@ void ProfileSetupDialog::setupProfile(const QString& profileName)
     requestor->post(request, payload);
     isWorking = true;
 
-    auto button = ui->buttonBox->button(QDialogButtonBox::Cancel);
-    button->setEnabled(false);
+    ui->nameEdit->setEnabled(false);
+    ui->buttonBox->button(QDialogButtonBox::Ok)->setEnabled(false);
+    ui->buttonBox->button(QDialogButtonBox::Cancel)->setEnabled(false);
 }
 
 namespace
@@ -304,7 +317,7 @@ struct MojangError
     }
 
     QString rawError;
-    bool fullyParsed;
+    bool fullyParsed = false;
 
     QString path;
     QString error;
@@ -319,7 +332,10 @@ void ProfileSetupDialog::setupProfileFinished(
 )
 {
     auto requestor = qobject_cast<AuthRequest*>(QObject::sender());
-    requestor->deleteLater();
+    if (requestor)
+    {
+        requestor->deleteLater();
+    }
 
     isWorking = false;
     if (error == QNetworkReply::NoError)
@@ -334,12 +350,36 @@ void ProfileSetupDialog::setupProfileFinished(
     else
     {
         auto parsedError = MojangError::fromJSON(replyData);
+        QString errorDetail;
+        if (parsedError.fullyParsed && !parsedError.errorMessage.isEmpty())
+        {
+            errorDetail = parsedError.errorMessage;
+        }
+        else if (!parsedError.errorMessage.isEmpty())
+        {
+            errorDetail = parsedError.errorMessage;
+        }
+        else if (!parsedError.rawError.trimmed().isEmpty())
+        {
+            errorDetail = parsedError.rawError.trimmed();
+        }
+        else if (requestor && !requestor->errorString_.isEmpty())
+        {
+            errorDetail = requestor->errorString_;
+        }
+        else
+        {
+            errorDetail =
+                tr("Unknown error (%1)").arg(static_cast<int>(error));
+        }
         ui->errorLabel->setVisible(true);
         ui->errorLabel->setText(tr("The server returned the following error:") +
-                                "\n\n" + parsedError.errorMessage);
+                                "\n\n" + errorDetail);
         qDebug() << parsedError.rawError;
-        auto button = ui->buttonBox->button(QDialogButtonBox::Cancel);
-        button->setEnabled(true);
+        ui->nameEdit->setEnabled(true);
+        ui->buttonBox->button(QDialogButtonBox::Cancel)->setEnabled(true);
+        ui->buttonBox->button(QDialogButtonBox::Ok)
+            ->setEnabled(nameStatus == NameStatus::Available);
     }
 }
 
