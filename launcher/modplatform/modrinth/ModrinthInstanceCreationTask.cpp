@@ -451,7 +451,8 @@ bool ModrinthCreationTask::createInstance()
         // previous custom name is preserved, but if we're using the original
         // one, we update the version string. NOTE: This needs to come before
         // the copyManagedPack call!
-        if (inst->name().contains(inst->getManagedPackVersionName()))
+        const auto old_version = inst->getManagedPackVersionName();
+        if (!old_version.isEmpty() && inst->name().contains(old_version))
         {
             if (askForChangingInstanceName(m_parent, inst->name(),
                                            instance.name()) ==
