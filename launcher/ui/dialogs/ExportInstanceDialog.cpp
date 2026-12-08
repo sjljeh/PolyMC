@@ -216,43 +216,54 @@ public:
             if (!blocked.remove(blockedPath))
             {
                 auto cover = blocked.cover(blockedPath);
-                qDebug() << "Blocked by cover" << cover;
-                // uncover
-                blocked.remove(cover);
-                // block all contents, except for any cover
-                QModelIndex rootIndex = fsm->index(
-                    FS::PathCombine(m_instance->instanceRoot(), cover));
-                QModelIndex doing = rootIndex;
-                int row = 0;
-                QStack<QModelIndex> todo;
-                while (1)
+                if (!cover.isNull())
                 {
-                    auto node = fsm->index(row, 0, doing);
-                    if (!node.isValid())
+                    qDebug() << "Blocked by cover" << cover;
+                    // uncover
+                    blocked.remove(cover);
+                    // block all contents, except for any cover
+                    QModelIndex rootIndex = fsm->index(
+                        FS::PathCombine(m_instance->instanceRoot(), cover));
+                    QModelIndex doing = rootIndex;
+                    int row = 0;
+                    QStack<QModelIndex> todo;
+                    while (1)
                     {
-                        if (!todo.size())
+                        auto node = fsm->index(row, 0, doing);
+                        if (!node.isValid())
                         {
-                            break;
+                            if (!todo.size())
+                            {
+                                break;
+                            }
+                            else
+                            {
+                                doing = todo.pop();
+                                row = 0;
+                                continue;
+                            }
                         }
-                        else
+                        auto relpath = relPath(fsm->filePath(node));
+                        if (!relpath.isEmpty())
                         {
-                            doing = todo.pop();
-                            row = 0;
-                            continue;
+                            if (relpath == blockedPath)
+                            {
+                                // reached the target path; leave it and its
+                                // descendants unblocked
+                            }
+                            else if (blockedPath.startsWith(relpath + '/'))
+                            {
+                                // continue processing cover later
+                                todo.push(node);
+                            }
+                            else
+                            {
+                                // or just block this one.
+                                blocked.insert(relpath);
+                            }
                         }
+                        row++;
                     }
-                    auto relpath = relPath(fsm->filePath(node));
-                    if (blockedPath.startsWith(relpath))  // cover found?
-                    {
-                        // continue processing cover later
-                        todo.push(node);
-                    }
-                    else
-                    {
-                        // or just block this one.
-                        blocked.insert(relpath);
-                    }
-                    row++;
                 }
             }
             changed = true;
