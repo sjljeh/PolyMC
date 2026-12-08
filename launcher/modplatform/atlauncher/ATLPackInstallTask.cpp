@@ -859,8 +859,12 @@ bool PackInstallTask::createLibrariesComponent(
             if (libSpecifier.matchName(existingLib))
             {
                 // If the pack specifies a newer version of the lib, use that!
-                libExempt = Version(libSpecifier.version()) >=
-                            Version(existingLib.version());
+                if (Version(libSpecifier.version()) <=
+                    Version(existingLib.version()))
+                {
+                    libExempt = true;
+                    break;
+                }
             }
         }
         if (libExempt)
