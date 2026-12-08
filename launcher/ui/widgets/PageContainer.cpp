@@ -211,6 +211,7 @@ void PageContainer::retranslate()
     {
         page->retranslate();
     }
+    m_model->notifyDisplayNamesChanged();
 }
 
 void PageContainer::addButtons(QWidget* buttons)

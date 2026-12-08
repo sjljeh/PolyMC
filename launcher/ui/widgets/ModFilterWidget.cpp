@@ -4,6 +4,7 @@
 #include <QAbstractButton>
 
 #include "Application.h"
+#include "meta/Version.h"
 #include "tasks/Task.h"
 
 unique_qobject_ptr<ModFilterWidget> ModFilterWidget::create(
@@ -108,16 +109,30 @@ void ModFilterWidget::populateMajorVersions()
         return;
     }
 
-    auto major_version =
+    const QString major_version =
         QString("%1.%2").arg(versionSplit[0], versionSplit[1]);
-    QString version_str = major_version;
+    const QString major_prefix = major_version + QLatin1Char('.');
 
-    int index = 1;
-    while (m_version_list->hasVersion(version_str))
+    if (m_version_list)
     {
-        m_filter->versions.emplace_back(version_str);
-        version_str =
-            QString("%1.%2").arg(major_version, QString::number(index++));
+        const auto versions = m_version_list->versions();
+        for (const auto& ver : versions)
+        {
+            if (!ver || ver->type() != QLatin1String("release"))
+            {
+                continue;
+            }
+            const QString verStr = ver->version();
+            if (verStr == major_version || verStr.startsWith(major_prefix))
+            {
+                m_filter->versions.emplace_back(verStr);
+            }
+        }
+    }
+
+    if (m_filter->versions.empty())
+    {
+        m_filter->versions.push_front(mcVersion());
     }
 }
 
