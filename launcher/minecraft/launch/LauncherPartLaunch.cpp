@@ -69,7 +69,6 @@ LauncherPartLaunch::LauncherPartLaunch(LaunchTask* parent) : LaunchStep(parent)
 
 void LauncherPartLaunch::closeWindowsOnLogin(QStringList lines)
 {
-    qDebug() << lines;
     if (lines
             .filter(QRegularExpression(
                 ".*Setting user.+", QRegularExpression::CaseInsensitiveOption))
@@ -187,7 +186,7 @@ void LauncherPartLaunch::executeTask()
 #endif
     args << "org.polymc.EntryPoint";
 
-    qDebug() << args.join(' ');
+    qDebug() << m_parent->censorPrivateInfo(args.join(' '));
 
     QString wrapperCommandStr = instance->getWrapperCommand().trimmed();
     if (!wrapperCommandStr.isEmpty())
