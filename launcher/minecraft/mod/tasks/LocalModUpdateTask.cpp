@@ -44,24 +44,26 @@ LocalModUpdateTask::LocalModUpdateTask(QDir index_dir,
                                        ModPlatform::IndexedVersion& mod_version)
     : m_index_dir(index_dir), m_mod(mod), m_mod_version(mod_version)
 {
-    // Ensure a '.index' folder exists in the mods folder, and create it if it
-    // does not
-    if (!FS::ensureFolderPathExists(index_dir.path()))
-    {
-        emitFailed(
-            QString("Unable to create index for mod %1!").arg(m_mod.name));
-    }
-
-#ifdef Q_OS_WIN32
-    SetFileAttributesW(
-        index_dir.path().toStdWString().c_str(),
-        FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_NOT_CONTENT_INDEXED);
-#endif
 }
 
 void LocalModUpdateTask::executeTask()
 {
     setStatus(tr("Updating index for mod:\n%1").arg(m_mod.name));
+
+    // Ensure a '.index' folder exists in the mods folder, and create it if it
+    // does not
+    if (!FS::ensureFolderPathExists(m_index_dir.path()))
+    {
+        emitFailed(
+            tr("Unable to create index for mod %1!").arg(m_mod.name));
+        return;
+    }
+
+#ifdef Q_OS_WIN32
+    SetFileAttributesW(
+        m_index_dir.path().toStdWString().c_str(),
+        FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_NOT_CONTENT_INDEXED);
+#endif
 
     Metadata::ModStruct old_metadata;
     if (!m_mod.slug.isEmpty() &&
