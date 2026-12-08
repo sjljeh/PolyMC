@@ -230,6 +230,7 @@ void TranslationsModel::indexReceived()
 {
     qDebug() << "Got translations index!";
     d->m_index_job.reset();
+    d->m_index_task.reset();
 
     if (d->no_language_set)
     {
@@ -763,6 +764,12 @@ void TranslationsModel::downloadTranslation(QString key)
         qWarning() << "Will not download an unknown translation" << key;
         return;
     }
+    if (lang->file_name.isEmpty())
+    {
+        qWarning() << "Will not download translation with no remote file"
+                   << key;
+        return;
+    }
 
     d->m_downloadingTranslation = key;
     MetaEntryPtr entry = APPLICATION->metacache()->resolveEntry(
@@ -818,8 +825,34 @@ void TranslationsModel::dlGood()
 void TranslationsModel::indexFailed(QString reason)
 {
     qCritical() << "Translations Index Download Failed:" << reason;
-    // Still set up the language from whatever we have locally
-    indexReceived();
+    d->m_index_job.reset();
+    d->m_index_task.reset();
+
+    if (d->no_language_set)
+    {
+        reloadLocalFiles();
+
+        auto language = d->m_system_locale;
+        auto languageIterator = findLanguage(language);
+        if (languageIterator == decltype(languageIterator){})
+        {
+            language = d->m_system_language;
+            languageIterator = findLanguage(language);
+        }
+
+        if (languageIterator != decltype(languageIterator){} &&
+            (languageIterator->localFileType != FileType::NONE ||
+             languageIterator->key == defaultLangCode))
+        {
+            selectLanguage(language);
+            APPLICATION->settings()->set("Language", selectedLanguage());
+            d->no_language_set = false;
+        }
+        else
+        {
+            selectLanguage(defaultLangCode);
+        }
+    }
 }
 
 #include "moc_TranslationsModel.cpp"
