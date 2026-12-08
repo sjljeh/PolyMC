@@ -58,7 +58,7 @@ public:
         return url_;
     }
 
-    QNetworkReply::NetworkError error_;
+    QNetworkReply::NetworkError error_ = QNetworkReply::NoError;
     int httpStatus_ = 0;
     QString errorString_;
 
@@ -70,17 +70,15 @@ protected:
     enum Status
     {
         Idle,
-        Requesting,
-        ReRequesting
+        Requesting
     };
 
     QNetworkRequest request_;
     QByteArray data_;
     QNetworkReply* reply_ = nullptr;
     Status status_ = Idle;
-    QNetworkAccessManager::Operation operation_;
+    QNetworkAccessManager::Operation operation_ =
+        QNetworkAccessManager::UnknownOperation;
     QUrl url_;
     Katabasis::ReplyList timedReplies_;
-
-    QTimer* timer_;
 };
