@@ -92,7 +92,17 @@ void LoginDialog::accept()
         m_account = MinecraftAccount::createAuthlibInjectorFromUsername(
             ui->userTextBox->text(), ui->authlibInjectorBaseTextBox->text());
     }
+    if (!m_account)
+    {
+        onTaskFailed(tr("Unsupported account type."));
+        return;
+    }
     m_loginTask = m_account->login(ui->passTextBox->text());
+    if (!m_loginTask)
+    {
+        onTaskFailed(tr("Failed to start login task."));
+        return;
+    }
     connect(m_loginTask.get(), &Task::failed, this, &LoginDialog::onTaskFailed);
     connect(m_loginTask.get(), &Task::succeeded, this,
             &LoginDialog::onTaskSucceeded);
