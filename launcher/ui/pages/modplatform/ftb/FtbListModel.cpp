@@ -243,15 +243,18 @@ void ListModel::onPackDownloadDestroyed(QObject* obj)
 
 void ListModel::packRequestFinished(const std::shared_ptr<QByteArray>& body)
 {
+    QByteArray data = std::move(*body);
+    *body = {};
+
     QJsonParseError parse_error;
-    QJsonDocument doc = QJsonDocument::fromJson(*body, &parse_error);
+    QJsonDocument doc = QJsonDocument::fromJson(data, &parse_error);
 
     if (parse_error.error != QJsonParseError::NoError)
     {
         qWarning() << "Error while parsing JSON response from FTB at "
                    << parse_error.offset
                    << " reason: " << parse_error.errorString();
-        qWarning() << *body;
+        qWarning() << data;
         return;
     }
 
@@ -264,7 +267,7 @@ void ListModel::packRequestFinished(const std::shared_ptr<QByteArray>& body)
     }
     catch (const JSONValidationError& e)
     {
-        qDebug() << QString::fromUtf8(*body);
+        qDebug() << QString::fromUtf8(data);
         qWarning() << "Error while reading pack manifest from FTB: "
                    << e.cause();
         return;
