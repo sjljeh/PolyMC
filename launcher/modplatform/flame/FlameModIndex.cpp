@@ -85,13 +85,7 @@ void FlameMod::loadURLs(ModPlatform::IndexedPack& pack, QJsonObject& obj)
 void FlameMod::loadBody(ModPlatform::IndexedPack& pack, QJsonObject& /*obj*/)
 {
     pack.extraData.body = flameIndexApi.getModDescription(pack.addonId.toInt());
-
-    if (!pack.extraData.issuesUrl.isEmpty() ||
-        !pack.extraData.sourceUrl.isEmpty() ||
-        !pack.extraData.wikiUrl.isEmpty())
-    {
-        pack.extraDataLoaded = true;
-    }
+    pack.extraDataLoaded = true;
 }
 
 static QString enumToString(int hash_algorithm)
