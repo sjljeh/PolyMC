@@ -293,6 +293,8 @@ void ModpackListModel::onSearchSucceeded()
                    << " at " << parse_error_all.offset
                    << " reason: " << parse_error_all.errorString();
         qWarning() << m_all_response;
+        jobPtr.reset();
+        searchState = Finished;
         return;
     }
 

@@ -309,6 +309,8 @@ void ListModel::searchRequestSucceeded()
                    << " at " << parse_error.offset
                    << " reason: " << parse_error.errorString();
         qWarning() << m_search_response;
+        jobPtr.reset();
+        searchState = Finished;
         return;
     }
 
