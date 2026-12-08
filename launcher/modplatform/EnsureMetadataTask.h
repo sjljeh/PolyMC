@@ -65,7 +65,6 @@ private:
 
     // Hashes and stuff
     Hashing::Hasher::Ptr createNewHash(Mod*);
-    QString getExistingHash(Mod*);
 
     void onHashSucceeded();
     void onHashFailed();
@@ -79,9 +78,11 @@ private:
 
 private slots:
     void modrinthCallback(ModPlatform::IndexedPack& pack,
-                          ModPlatform::IndexedVersion& ver, Mod*);
+                          ModPlatform::IndexedVersion& ver, Mod*,
+                          const QString& hash);
     void flameCallback(ModPlatform::IndexedPack& pack,
-                       ModPlatform::IndexedVersion& ver, Mod*);
+                       ModPlatform::IndexedVersion& ver, Mod*,
+                       const QString& hash);
 
 signals:
     void metadataReady(Mod*);

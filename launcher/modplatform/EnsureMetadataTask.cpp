@@ -143,30 +143,6 @@ Hashing::Hasher::Ptr EnsureMetadataTask::createNewHash(Mod* mod)
                                  m_provider);
 }
 
-QString EnsureMetadataTask::getExistingHash(Mod* mod)
-{
-    // Check for already computed hashes
-    // (linear on the number of mods vs. linear on the size of the mod's JAR)
-    auto it = m_mods.keyValueBegin();
-    while (it != m_mods.keyValueEnd())
-    {
-        if ((*it).second == mod)
-        {
-            break;
-        }
-        it++;
-    }
-
-    // We already have the hash computed
-    if (it != m_mods.keyValueEnd())
-    {
-        return (*it).first;
-    }
-
-    // No existing hash
-    return {};
-}
-
 bool EnsureMetadataTask::abort()
 {
     if (!isRunning())
@@ -338,12 +314,8 @@ void EnsureMetadataTask::emitReady(Mod* m, QString key, RemoveFromList remove)
     qDebug() << QString("Generated metadata for %1").arg(m->name());
     emit metadataReady(m);
 
-    if (remove == RemoveFromList::Yes)
+    if (remove == RemoveFromList::Yes && !key.isEmpty())
     {
-        if (key.isEmpty())
-        {
-            key = getExistingHash(m);
-        }
         m_mods.remove(key);
     }
 }
@@ -364,12 +336,8 @@ void EnsureMetadataTask::emitFail(Mod* m, QString key, RemoveFromList remove)
     qDebug() << QString("Failed to generate metadata for %1").arg(m->name());
     emit metadataFailed(m);
 
-    if (remove == RemoveFromList::Yes)
+    if (remove == RemoveFromList::Yes && !key.isEmpty())
     {
-        if (key.isEmpty())
-        {
-            key = getExistingHash(m);
-        }
         m_mods.remove(key);
     }
 }
@@ -437,7 +405,7 @@ void EnsureMetadataTask::onModrinthVersionsReceived()
                 qDebug() << e.cause();
                 qDebug() << entries;
 
-                emitFail(mod);
+                emitFail(mod, hash);
             }
         }
     }
@@ -574,7 +542,7 @@ void EnsureMetadataTask::onModrinthProjectsReceived()
                         tr("Parsing API response from Modrinth for '%1'...")
                             .arg(mod->name()));
 
-                    modrinthCallback(pack, ver_iter.value(), mod);
+                    modrinthCallback(pack, ver_iter.value(), mod, hash);
                     if (!self)
                     {
                         return;
@@ -585,7 +553,7 @@ void EnsureMetadataTask::onModrinthProjectsReceived()
                     qDebug() << e.cause();
                     qDebug() << entries;
 
-                    emitFail(mod);
+                    emitFail(mod, hash);
                 }
             }
         }
@@ -801,7 +769,7 @@ void EnsureMetadataTask::onFlameProjectsReceived()
                     ModPlatform::IndexedPack pack;
                     FlameMod::loadIndexedPack(pack, entry_obj);
 
-                    flameCallback(pack, ver_iter.value(), mod);
+                    flameCallback(pack, ver_iter.value(), mod, hash);
                     if (!self)
                     {
                         return;
@@ -812,7 +780,7 @@ void EnsureMetadataTask::onFlameProjectsReceived()
                     qDebug() << e.cause();
                     qDebug() << entries;
 
-                    emitFail(mod);
+                    emitFail(mod, hash);
                 }
             }
         }
@@ -826,7 +794,7 @@ void EnsureMetadataTask::onFlameProjectsReceived()
 
 void EnsureMetadataTask::modrinthCallback(ModPlatform::IndexedPack& pack,
                                           ModPlatform::IndexedVersion& ver,
-                                          Mod* mod)
+                                          Mod* mod, const QString& hash)
 {
     // Prevent file name mismatch
     ver.fileName = mod->fileinfo().fileName();
@@ -863,18 +831,18 @@ void EnsureMetadataTask::modrinthCallback(ModPlatform::IndexedPack& pack,
     if (!metadata.isValid())
     {
         qCritical() << "Failed to generate metadata at last step!";
-        emitFail(mod);
+        emitFail(mod, hash);
         return;
     }
 
     mod->setMetadata(metadata);
 
-    emitReady(mod);
+    emitReady(mod, hash);
 }
 
 void EnsureMetadataTask::flameCallback(ModPlatform::IndexedPack& pack,
                                        ModPlatform::IndexedVersion& ver,
-                                       Mod* mod)
+                                       Mod* mod, const QString& hash)
 {
     try
     {
@@ -906,19 +874,19 @@ void EnsureMetadataTask::flameCallback(ModPlatform::IndexedPack& pack,
         if (!metadata.isValid())
         {
             qCritical() << "Failed to generate metadata at last step!";
-            emitFail(mod);
+            emitFail(mod, hash);
             return;
         }
 
         mod->setMetadata(metadata);
 
-        emitReady(mod);
+        emitReady(mod, hash);
     }
     catch (Json::JsonException& e)
     {
         qDebug() << e.cause();
 
-        emitFail(mod);
+        emitFail(mod, hash);
     }
 }
 
