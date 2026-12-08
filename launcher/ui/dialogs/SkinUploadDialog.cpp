@@ -35,7 +35,6 @@
 
 #include <QFileInfo>
 #include <QFileDialog>
-#include <QPainter>
 #include <QFile>
 #include <QMessageBox>
 #include <QMimeDatabase>
@@ -197,10 +196,8 @@ SkinUploadDialog::SkinUploadDialog(MinecraftAccountPtr acct, QWidget* parent)
             QPixmap capeImage;
             if (capeImage.loadFromData(cape.data, "PNG"))
             {
-                QPixmap preview = QPixmap(10, 16);
-                QPainter painter(&preview);
-                painter.drawPixmap(0, 0, capeImage.copy(1, 1, 10, 16));
-                ui->capeCombo->addItem(capeImage, cape.alias, cape.id);
+                ui->capeCombo->addItem(capeImage.copy(1, 1, 10, 16), cape.alias,
+                                       cape.id);
                 if (currentCape == cape.id)
                 {
                     ui->capeCombo->setCurrentIndex(index);
