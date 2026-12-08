@@ -92,11 +92,12 @@ static QString enumToString(int hash_algorithm)
 {
     switch (hash_algorithm)
     {
-        default:
         case 1:
             return "sha1";
         case 2:
             return "md5";
+        default:
+            return {};
     }
 }
 
