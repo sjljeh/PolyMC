@@ -124,10 +124,10 @@ QVariant VersionList::data(const QModelIndex& index, int role) const
 
 BaseVersionList::RoleList VersionList::providesRoles() const
 {
-    return {VersionPointerRole, VersionRole,  VersionIdRole,
-            ParentVersionRole,  TypeRole,     UidRole,
-            TimeRole,           RequiresRole, SortRole,
-            RecommendedRole,    LatestRole,   VersionPtrRole};
+    return {VersionPointerRole, VersionRole,     VersionIdRole,
+            ParentVersionRole,  TypeRole,        UidRole,
+            TimeRole,           RequiresRole,    SortRole,
+            RecommendedRole,    VersionPtrRole};
 }
 
 QHash<int, QByteArray> VersionList::roleNames() const
