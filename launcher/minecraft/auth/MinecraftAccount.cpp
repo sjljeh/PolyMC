@@ -93,8 +93,7 @@ static QUuid createUuidV3(const QByteArray& ns, const QByteArray& baseData)
 
 MinecraftAccount::MinecraftAccount(QObject* parent) : QObject(parent)
 {
-    data.internalId =
-        QUuid::createUuid().toString().remove(QRegularExpression("[{}-]"));
+    data.internalId = QUuid::createUuid().toString(QUuid::Id128);
 }
 
 MinecraftAccountPtr MinecraftAccount::loadFromJsonV3(const QJsonObject& json)
@@ -115,7 +114,7 @@ MinecraftAccountPtr MinecraftAccount::createAuthlibInjectorFromUsername(
     account->data.authlibInjectorBaseUrl = baseUrl;
     account->data.yggdrasilToken.extra["userName"] = username;
     account->data.yggdrasilToken.extra["clientToken"] =
-        QUuid::createUuid().toString().remove(QRegularExpression("[{}-]"));
+        QUuid::createUuid().toString(QUuid::Id128);
     account->data.minecraftEntitlement.ownsMinecraft = true;
     account->data.minecraftEntitlement.canPlayMinecraft = true;
     return account;
@@ -137,13 +136,12 @@ MinecraftAccountPtr MinecraftAccount::createOffline(const QString& username)
     account->data.yggdrasilToken.issueInstant = QDateTime::currentDateTimeUtc();
     account->data.yggdrasilToken.extra["userName"] = username;
     account->data.yggdrasilToken.extra["clientToken"] =
-        QUuid::createUuid().toString().remove(QRegularExpression("[{}-]"));
+        QUuid::createUuid().toString(QUuid::Id128);
     account->data.minecraftEntitlement.ownsMinecraft = true;
     account->data.minecraftEntitlement.canPlayMinecraft = true;
     account->data.minecraftProfile.id =
         createUuidV3("OfflinePlayer:", username.toUtf8())
-            .toString()
-            .remove(QRegularExpression("[{}-]"));
+            .toString(QUuid::Id128);
     account->data.minecraftProfile.name = username;
     account->data.minecraftProfile.validity = Katabasis::Validity::Certain;
     return account;
