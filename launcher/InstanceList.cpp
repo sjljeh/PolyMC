@@ -1202,7 +1202,7 @@ bool InstanceList::destroyStagingPath(const QString& keyPath)
     return FS::deletePath(keyPath);
 }
 
-int InstanceList::getTotalPlayTime()
+int64_t InstanceList::getTotalPlayTime()
 {
     updateTotalPlayTime();
     return totalPlayTime;
