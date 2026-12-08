@@ -45,6 +45,9 @@
 #include <QPixmap>
 #include <QSpinBox>
 
+#include <algorithm>
+#include <limits>
+
 #include "ui/dialogs/VersionSelectDialog.h"
 #include "ui/widgets/CustomCommands.h"
 
@@ -68,8 +71,13 @@ InstanceSettingsPage::InstanceSettingsPage(BaseInstance* inst, QWidget* parent)
     ui->setupUi(this);
     ui->accountComboBox->setPlaceholderText(tr("No account selected"));
 
-    ui->maxMemSpinBox->setMaximum(
-        static_cast<int32_t>(SystemInformation::getSystemMemoryInMiB()));
+    if (auto sysMem = SystemInformation::getSystemMemoryInMiB(); sysMem > 0)
+    {
+        int maxMem = static_cast<int>(std::min<uint64_t>(
+            sysMem, static_cast<uint64_t>(std::numeric_limits<int>::max())));
+        ui->minMemSpinBox->setMaximum(maxMem);
+        ui->maxMemSpinBox->setMaximum(maxMem);
+    }
     connect(ui->openGlobalJavaSettingsButton, &QCommandLinkButton::clicked,
             this, &InstanceSettingsPage::globalSettingsButtonClicked);
     connect(APPLICATION, &Application::globalSettingsAboutToOpen, this,

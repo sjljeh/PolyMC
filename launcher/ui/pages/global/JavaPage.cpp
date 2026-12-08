@@ -45,6 +45,8 @@
 #include <QTabBar>
 #include <QHeaderView>
 
+#include <algorithm>
+#include <limits>
 #include <memory>
 
 #include "ui/dialogs/CustomMessageBox.h"
@@ -67,8 +69,13 @@ JavaPage::JavaPage(QWidget* parent) : QWidget(parent), ui(new Ui::JavaPage)
     ui->setupUi(this);
     ui->tabWidget->tabBar()->hide();
 
-    ui->maxMemSpinBox->setMaximum(
-        static_cast<int32_t>(SystemInformation::getSystemMemoryInMiB()));
+    if (auto sysMem = SystemInformation::getSystemMemoryInMiB(); sysMem > 0)
+    {
+        int maxMem = static_cast<int>(std::min<uint64_t>(
+            sysMem, static_cast<uint64_t>(std::numeric_limits<int>::max())));
+        ui->minMemSpinBox->setMaximum(maxMem);
+        ui->maxMemSpinBox->setMaximum(maxMem);
+    }
     ui->lowMemWarnWidget->hide();
 
     // TODO(crueter): add warning theme icons.
