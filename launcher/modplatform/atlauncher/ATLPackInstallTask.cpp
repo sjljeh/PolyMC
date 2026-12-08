@@ -615,7 +615,25 @@ QString PackInstallTask::getVersionForLoader(QString uid)
 
         if (!vlist->isLoaded())
         {
-            vlist->load(Net::Mode::Online);
+            QEventLoop loop;
+            QPointer<PackInstallTask> self(this);
+            auto task = vlist->getLoadTask();
+
+            if (task && !task->isFinished())
+            {
+                QObject::connect(task.get(), &Task::finished, &loop,
+                                 &QEventLoop::quit);
+                if (auto* app = QCoreApplication::instance())
+                {
+                    QObject::connect(app, &QCoreApplication::aboutToQuit, &loop,
+                                     &QEventLoop::quit);
+                }
+                loop.exec();
+            }
+            if (!self)
+            {
+                return {};
+            }
         }
 
         if (m_version.loader.recommended || m_version.loader.latest)
