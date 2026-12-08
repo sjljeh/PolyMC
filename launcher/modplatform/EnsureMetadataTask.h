@@ -76,13 +76,9 @@ private:
     void onFlameVersionsReceived();
     void onFlameProjectsReceived();
 
-private slots:
-    void modrinthCallback(ModPlatform::IndexedPack& pack,
-                          ModPlatform::IndexedVersion& ver, Mod*,
-                          const QString& hash);
-    void flameCallback(ModPlatform::IndexedPack& pack,
-                       ModPlatform::IndexedVersion& ver, Mod*,
-                       const QString& hash);
+    void updateMetadata(ModPlatform::IndexedPack& pack,
+                        ModPlatform::IndexedVersion& ver, Mod* mod,
+                        const QString& hash);
 
 signals:
     void metadataReady(Mod*);

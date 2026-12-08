@@ -542,7 +542,7 @@ void EnsureMetadataTask::onModrinthProjectsReceived()
                         tr("Parsing API response from Modrinth for '%1'...")
                             .arg(mod->name()));
 
-                    modrinthCallback(pack, ver_iter.value(), mod, hash);
+                    updateMetadata(pack, ver_iter.value(), mod, hash);
                     if (!self)
                     {
                         return;
@@ -589,7 +589,7 @@ void EnsureMetadataTask::onFlameVersionsReceived()
     if (parse_error.error != QJsonParseError::NoError)
     {
         qWarning() << "Error while parsing JSON response from "
-                      "Modrinth::CurrentVersions at "
+                      "Flame::MatchFingerprints at "
                    << parse_error.offset
                    << " reason: " << parse_error.errorString();
         qWarning() << m_response;
@@ -700,7 +700,7 @@ void EnsureMetadataTask::onFlameProjectsReceived()
     auto doc = QJsonDocument::fromJson(m_response, &parse_error);
     if (parse_error.error != QJsonParseError::NoError)
     {
-        qWarning() << "Error while parsing JSON response from Modrinth "
+        qWarning() << "Error while parsing JSON response from CurseForge "
                       "projects task at "
                    << parse_error.offset
                    << " reason: " << parse_error.errorString();
@@ -769,7 +769,7 @@ void EnsureMetadataTask::onFlameProjectsReceived()
                     ModPlatform::IndexedPack pack;
                     FlameMod::loadIndexedPack(pack, entry_obj);
 
-                    flameCallback(pack, ver_iter.value(), mod, hash);
+                    updateMetadata(pack, ver_iter.value(), mod, hash);
                     if (!self)
                     {
                         return;
@@ -792,9 +792,9 @@ void EnsureMetadataTask::onFlameProjectsReceived()
     }
 }
 
-void EnsureMetadataTask::modrinthCallback(ModPlatform::IndexedPack& pack,
-                                          ModPlatform::IndexedVersion& ver,
-                                          Mod* mod, const QString& hash)
+void EnsureMetadataTask::updateMetadata(ModPlatform::IndexedPack& pack,
+                                        ModPlatform::IndexedVersion& ver,
+                                        Mod* mod, const QString& hash)
 {
     // Prevent file name mismatch
     ver.fileName = mod->fileinfo().fileName();
@@ -838,56 +838,6 @@ void EnsureMetadataTask::modrinthCallback(ModPlatform::IndexedPack& pack,
     mod->setMetadata(metadata);
 
     emitReady(mod, hash);
-}
-
-void EnsureMetadataTask::flameCallback(ModPlatform::IndexedPack& pack,
-                                       ModPlatform::IndexedVersion& ver,
-                                       Mod* mod, const QString& hash)
-{
-    try
-    {
-        // Prevent file name mismatch
-        ver.fileName = mod->fileinfo().fileName();
-        if (ver.fileName.endsWith(".disabled"))
-        {
-            ver.fileName.chop(9);
-        }
-
-        QDir tmp_index_dir(m_index_dir);
-
-        {
-            LocalModUpdateTask update_metadata(m_index_dir, pack, ver);
-            QEventLoop loop;
-
-            QObject::connect(&update_metadata, &Task::finished, &loop,
-                             &QEventLoop::quit);
-
-            update_metadata.start();
-
-            if (!update_metadata.isFinished())
-            {
-                loop.exec();
-            }
-        }
-
-        auto metadata = Metadata::get(tmp_index_dir, pack.slug);
-        if (!metadata.isValid())
-        {
-            qCritical() << "Failed to generate metadata at last step!";
-            emitFail(mod, hash);
-            return;
-        }
-
-        mod->setMetadata(metadata);
-
-        emitReady(mod, hash);
-    }
-    catch (Json::JsonException& e)
-    {
-        qDebug() << e.cause();
-
-        emitFail(mod, hash);
-    }
 }
 
 #include "moc_EnsureMetadataTask.cpp"
