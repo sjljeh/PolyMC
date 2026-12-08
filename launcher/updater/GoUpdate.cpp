@@ -214,10 +214,13 @@ bool processFileLists(const VersionFileList& currentVersion,
         if (!needs_upgrade)
         {
             QCryptographicHash hash(QCryptographicHash::Md5);
-            auto foo = entryFile.readAll();
-
-            hash.addData(foo);
-            fileMD5 = hash.result().toHex();
+            if (!hash.addData(&entryFile))
+            {
+                qCritical() << "File " << realEntryPath << " cannot be read.";
+                ops.clear();
+                return false;
+            }
+            fileMD5 = QString::fromLatin1(hash.result().toHex());
             if ((fileMD5 != entry.md5))
             {
                 qDebug() << "MD5Sum does not match!";
