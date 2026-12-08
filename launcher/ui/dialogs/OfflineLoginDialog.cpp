@@ -91,7 +91,8 @@ void OfflineLoginDialog::onTaskFailed(const QString& reason)
     {
         if (line.size())
         {
-            processed += "<font color='red'>" + line + "</font><br />";
+            processed +=
+                "<font color='red'>" + line.toHtmlEscaped() + "</font><br />";
         }
         else
         {

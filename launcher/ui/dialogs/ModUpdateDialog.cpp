@@ -163,7 +163,9 @@ void ModUpdateDialog::checkCandidates()
                 const auto& reason = std::get<1>(failed);
                 text +=
                     tr("Name: %1<br>File name: %2<br>Reason: %3<br><br>")
-                        .arg(mod->name(), mod->fileinfo().fileName(), reason);
+                        .arg(mod->name().toHtmlEscaped(),
+                             mod->fileinfo().fileName().toHtmlEscaped(),
+                             reason.toHtmlEscaped());
             }
 
             ScrollMessageBox message_dialog(
@@ -296,18 +298,22 @@ void ModUpdateDialog::checkCandidates()
 
                 qDebug() << mod->name() << " failed to check for updates!";
 
-                text += tr("Mod name: %1").arg(mod->name()) + "<br>";
+                text +=
+                    tr("Mod name: %1").arg(mod->name().toHtmlEscaped()) +
+                    "<br>";
                 if (!reason.isEmpty())
                 {
-                    text += tr("Reason: %1").arg(reason) + "<br>";
+                    text +=
+                        tr("Reason: %1").arg(reason.toHtmlEscaped()) + "<br>";
                 }
                 if (!recover_url.isEmpty())
                 {
+                    auto escapedUrl = recover_url.toString().toHtmlEscaped();
                     //: %1 is the link to download it manually
                     text += tr("Possible solution: Getting the latest version "
                                "manually:<br>%1<br>")
-                                .arg(QString("<a href='%1'>%1</a>")
-                                         .arg(recover_url.toString()));
+                                .arg(QString("<a href=\"%1\">%1</a>")
+                                         .arg(escapedUrl));
                 }
                 text += "<br>";
             }

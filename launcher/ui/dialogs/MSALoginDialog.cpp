@@ -155,12 +155,12 @@ void MSALoginDialog::showVerificationUriAndCode(const QUrl& uri,
     ui->progressBar->setMaximum(expiresIn);
     ui->progressBar->setValue(m_externalLoginElapsed);
 
-    QString urlString = uri.toString();
+    QString urlString = uri.toString().toHtmlEscaped();
     QString linkString =
         QString("<a href=\"%1\">%2</a>").arg(urlString, urlString);
     ui->label->setText(tr("<p>Please open up %1 in a browser and put in the "
                           "code <b>%2</b> to proceed with login.</p>")
-                           .arg(linkString, code));
+                           .arg(linkString, code.toHtmlEscaped()));
     m_verification_uri = uri;
     m_verification_code = code;
     ui->actionButton->setVisible(true);
@@ -181,7 +181,8 @@ void MSALoginDialog::onTaskFailed(const QString& reason)
     {
         if (line.size())
         {
-            processed += "<font color='red'>" + line + "</font><br />";
+            processed +=
+                "<font color='red'>" + line.toHtmlEscaped() + "</font><br />";
         }
         else
         {
