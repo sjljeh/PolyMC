@@ -172,7 +172,8 @@ bool ModPage::eventFilter(QObject* watched, QEvent* event)
     if (watched == ui->searchEdit && event->type() == QEvent::KeyPress)
     {
         auto* keyEvent = dynamic_cast<QKeyEvent*>(event);
-        if (keyEvent->key() == Qt::Key_Return)
+        if (keyEvent->key() == Qt::Key_Return ||
+            keyEvent->key() == Qt::Key_Enter)
         {
             triggerSearch();
             keyEvent->accept();
@@ -191,7 +192,8 @@ bool ModPage::eventFilter(QObject* watched, QEvent* event)
     else if (watched == ui->packView && event->type() == QEvent::KeyPress)
     {
         auto* keyEvent = dynamic_cast<QKeyEvent*>(event);
-        if (keyEvent->key() == Qt::Key_Return)
+        if (keyEvent->key() == Qt::Key_Return ||
+            keyEvent->key() == Qt::Key_Enter)
         {
             onModSelected();
 
