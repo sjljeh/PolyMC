@@ -78,11 +78,9 @@ class IconProxy : public QIdentityProxyModel
 {
     Q_OBJECT
 public:
-    IconProxy(QWidget* parentWidget) : QIdentityProxyModel(parentWidget)
+    explicit IconProxy(QWidget* parentWidget)
+        : QIdentityProxyModel(parentWidget)
     {
-        connect(parentWidget, &QObject::destroyed, this,
-                &IconProxy::widgetGone);
-        m_parentWidget = parentWidget;
     }
 
     virtual QVariant data(const QModelIndex& proxyIndex,
@@ -90,7 +88,7 @@ public:
     {
         QVariant var = QIdentityProxyModel::data(proxyIndex, role);
         int column = proxyIndex.column();
-        if (column == 0 && role == Qt::DecorationRole && m_parentWidget)
+        if (column == 0 && role == Qt::DecorationRole)
         {
             if (!var.isNull())
             {
@@ -108,14 +106,6 @@ public:
         }
         return var;
     }
-private slots:
-    void widgetGone()
-    {
-        m_parentWidget = nullptr;
-    }
-
-private:
-    QWidget* m_parentWidget = nullptr;
 };
 
 QIcon VersionPage::icon() const
@@ -161,7 +151,6 @@ VersionPage::VersionPage(MinecraftInstance* inst, QWidget* parent)
     m_filterModel->setFilterKeyColumn(-1);
 
     ui->packageView->setModel(m_filterModel);
-    ui->packageView->installEventFilter(this);
     ui->packageView->setSelectionMode(QAbstractItemView::SingleSelection);
     ui->packageView->setContextMenuPolicy(Qt::CustomContextMenu);
 

@@ -85,9 +85,8 @@ LauncherPage::LauncherPage(QWidget* parent)
     ui->sortingModeGroup->setId(ui->sortByNameBtn, Sort_Name);
     ui->sortingModeGroup->setId(ui->sortLastLaunchedBtn, Sort_LastLaunch);
 
-    defaultFormat = new QTextCharFormat(ui->fontPreview->currentCharFormat());
+    defaultFormat = ui->fontPreview->currentCharFormat();
 
-    m_languageModel = APPLICATION->translations();
     loadSettings();
 
     if (BuildConfig.UPDATER_ENABLED)
@@ -125,7 +124,6 @@ LauncherPage::LauncherPage(QWidget* parent)
 LauncherPage::~LauncherPage()
 {
     delete ui;
-    delete defaultFormat;
 }
 
 bool LauncherPage::apply()
@@ -531,9 +529,10 @@ void LauncherPage::loadSettings()
     }
 
     // Toolbar/menu bar settings (not applicable if native menu bar is present)
-    ui->toolsBox->setEnabled(!QMenuBar().isNativeMenuBar());
+    const bool nativeMenuBar = QMenuBar().isNativeMenuBar();
+    ui->toolsBox->setEnabled(!nativeMenuBar);
 #ifdef Q_OS_MACOS
-    ui->toolsBox->setVisible(!QMenuBar().isNativeMenuBar());
+    ui->toolsBox->setVisible(!nativeMenuBar);
 #endif
     ui->preferMenuBarCheckBox->setChecked(
         s->get("MenuBarInsteadOfToolBar").toBool());
@@ -602,9 +601,9 @@ void LauncherPage::refreshFontPreview()
     int fontSize = ui->fontSizeBox->value();
     QString fontFamily = ui->consoleFont->currentFont().family();
     ui->fontPreview->clear();
-    defaultFormat->setFont(QFont(fontFamily, fontSize));
+    defaultFormat.setFont(QFont(fontFamily, fontSize));
     {
-        QTextCharFormat format(*defaultFormat);
+        QTextCharFormat format(defaultFormat);
         format.setForeground(m_colors->getFront(MessageLevel::Error));
         // append a paragraph/line
         auto workCursor = ui->fontPreview->textCursor();
@@ -613,7 +612,7 @@ void LauncherPage::refreshFontPreview()
         workCursor.insertBlock();
     }
     {
-        QTextCharFormat format(*defaultFormat);
+        QTextCharFormat format(defaultFormat);
         format.setForeground(m_colors->getFront(MessageLevel::Message));
         // append a paragraph/line
         auto workCursor = ui->fontPreview->textCursor();
@@ -622,7 +621,7 @@ void LauncherPage::refreshFontPreview()
         workCursor.insertBlock();
     }
     {
-        QTextCharFormat format(*defaultFormat);
+        QTextCharFormat format(defaultFormat);
         format.setForeground(m_colors->getFront(MessageLevel::Warning));
         // append a paragraph/line
         auto workCursor = ui->fontPreview->textCursor();

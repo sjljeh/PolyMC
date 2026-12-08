@@ -41,11 +41,6 @@ qint64 getDirectorySize(QString path)
     return fileSizeTotal;
 }
 
-void clearDirectoryInner(QString path)
-{
-    QDir(path).removeRecursively();
-}
-
 StoragePage::StoragePage(BaseInstance* inst, QWidget* parent)
     : QWidget(parent), ui(new Ui::StoragePage), m_inst(inst)
 {
@@ -58,8 +53,6 @@ StoragePage::StoragePage(BaseInstance* inst, QWidget* parent)
     m_confirmation_box->setStandardButtons(QMessageBox::Yes);
     m_confirmation_box->addButton(QMessageBox::No);
     m_confirmation_box->setDefaultButton(QMessageBox::No);
-
-    ui->retranslateUi(this);
 
     connect(ui->button_goto_resouce_packs, &QPushButton::clicked, this,
             &StoragePage::gotoResourcePacks);
