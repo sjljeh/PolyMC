@@ -296,11 +296,11 @@ void UpdateDialog::on_btnUpdateNow_clicked()
     done(UPDATE_NOW);
 }
 
-void UpdateDialog::closeEvent(QCloseEvent* evt)
+void UpdateDialog::done(int r)
 {
     APPLICATION->settings()->set("UpdateDialogGeometry",
                                  saveGeometry().toBase64());
-    QDialog::closeEvent(evt);
+    QDialog::done(r);
 }
 
 #include "moc_UpdateDialog.cpp"
