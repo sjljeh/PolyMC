@@ -32,14 +32,8 @@
 #include "minecraft/mod/ResourceFolderModel.h"
 #include "ui/pages/BasePageProvider.h"
 
-namespace Ui
-{
-class ModDownloadDialog;
-}
-
 class PageContainer;
 class QDialogButtonBox;
-class ModrinthModPage;
 
 class ModDownloadDialog final : public QDialog, public BasePageProvider
 {
@@ -78,7 +72,6 @@ private:
     // Adds the dependencies of the picked mods, returns false to go back
     bool resolveDependencies();
 
-    Ui::ModDownloadDialog* ui = nullptr;
     PageContainer* m_container = nullptr;
     QDialogButtonBox* m_buttons = nullptr;
     QVBoxLayout* m_verticalLayout = nullptr;

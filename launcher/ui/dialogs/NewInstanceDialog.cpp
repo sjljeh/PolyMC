@@ -47,7 +47,6 @@
 #include <QDialogButtonBox>
 #include <QIcon>
 #include <QSet>
-#include <QUrl>
 #include <utility>
 
 #include "ui/widgets/PageContainer.h"
@@ -126,7 +125,6 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
 
     if (!url.isEmpty())
     {
-        QUrl actualUrl(url);
         m_container->selectPage("import");
         importPage->setUrl(url);
     }
@@ -191,20 +189,7 @@ NewInstanceDialog::~NewInstanceDialog()
 void NewInstanceDialog::setSuggestedPack(const QString& name,
                                          InstanceTask* task)
 {
-    creationTask.reset(task);
-
-    ui->instNameTextBox->setPlaceholderText(name);
-    importVersion.clear();
-
-    if (!task)
-    {
-        InstIconKey = "default";
-        ui->iconButton->setIcon(APPLICATION->icons()->getIcon(InstIconKey));
-        importIcon = false;
-    }
-
-    auto allowOK = task && !instName().isEmpty();
-    m_buttons->button(QDialogButtonBox::Ok)->setEnabled(allowOK);
+    setSuggestedPack(name, QString(), task);
 }
 
 void NewInstanceDialog::setSuggestedPack(const QString& name, QString version,
@@ -322,8 +307,6 @@ void NewInstanceDialog::importIconNow()
         InstIconKey = importIconName;
         importIcon = false;
     }
-    APPLICATION->settings()->set("NewInstanceGeometry",
-                                 saveGeometry().toBase64());
 }
 
 #include "moc_NewInstanceDialog.cpp"

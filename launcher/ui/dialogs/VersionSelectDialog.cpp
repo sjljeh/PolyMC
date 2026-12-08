@@ -35,7 +35,7 @@ VersionSelectDialog::VersionSelectDialog(BaseVersionList* vlist, QString title,
     m_verticalLayout = new QVBoxLayout(this);
     m_verticalLayout->setObjectName(QStringLiteral("verticalLayout"));
 
-    m_versionWidget = new VersionSelectWidget(parent);
+    m_versionWidget = new VersionSelectWidget(this);
     m_verticalLayout->addWidget(m_versionWidget);
 
     m_horizontalLayout = new QHBoxLayout();
@@ -83,7 +83,6 @@ void VersionSelectDialog::retranslate()
 
 void VersionSelectDialog::setCurrentVersion(const QString& version)
 {
-    m_currentVersion = version;
     m_versionWidget->setCurrentVersion(version);
 }
 
@@ -112,11 +111,6 @@ int VersionSelectDialog::exec()
         m_versionWidget->setResizeOn(resizeOnColumn);
     }
     return QDialog::exec();
-}
-
-void VersionSelectDialog::selectRecommended()
-{
-    m_versionWidget->selectRecommended();
 }
 
 BaseVersionPtr VersionSelectDialog::selectedVersion() const

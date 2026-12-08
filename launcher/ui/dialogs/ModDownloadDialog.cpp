@@ -110,7 +110,6 @@ ModDownloadDialog::ModDownloadDialog(
     connect(HelpButton, &QPushButton::clicked, m_container,
             &PageContainer::help);
 
-    QMetaObject::connectSlotsByName(this);
     setWindowModality(Qt::WindowModal);
     setWindowTitle(dialogTitle());
 
