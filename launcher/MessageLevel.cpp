@@ -45,7 +45,10 @@ MessageLevel::Enum MessageLevel::fromLine(QString& line)
     if (line.startsWith("!![") && endmark != -1)
     {
         auto level = MessageLevel::getLevel(line.left(endmark).mid(3));
-        line = line.mid(endmark + 2);
+        if (level != MessageLevel::Unknown)
+        {
+            line = line.mid(endmark + 2);
+        }
         return level;
     }
     return MessageLevel::Unknown;
