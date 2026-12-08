@@ -27,14 +27,18 @@ ChooseProviderDialog::ChooseProviderDialog(QWidget* parent, bool single_choice,
 
     if (single_choice)
     {
-        ui->providersLayout->removeWidget(ui->skipAllButton);
-        ui->providersLayout->removeWidget(ui->confirmAllButton);
+        ui->skipAllButton->hide();
+        ui->skipAllButton->setEnabled(false);
+        ui->confirmAllButton->hide();
+        ui->confirmAllButton->setEnabled(false);
     }
 
     if (!allow_skipping)
     {
-        ui->providersLayout->removeWidget(ui->skipOneButton);
-        ui->providersLayout->removeWidget(ui->skipAllButton);
+        ui->skipOneButton->hide();
+        ui->skipOneButton->setEnabled(false);
+        ui->skipAllButton->hide();
+        ui->skipAllButton->setEnabled(false);
     }
 }
 
