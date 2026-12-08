@@ -136,9 +136,9 @@ Page::Page(NewInstanceDialog* dialog, QWidget* parent)
             &QItemSelectionModel::currentChanged, this,
             &Page::onPrivatePackSelectionChanged);
 
-    connect(ui->addPackBtn, &QPushButton::pressed, this,
+    connect(ui->addPackBtn, &QPushButton::clicked, this,
             &Page::onAddPackClicked);
-    connect(ui->removePackBtn, &QPushButton::pressed, this,
+    connect(ui->removePackBtn, &QPushButton::clicked, this,
             &Page::onRemovePackClicked);
 
     connect(ui->tabWidget, &QTabWidget::currentChanged, this,
