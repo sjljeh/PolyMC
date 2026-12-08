@@ -2273,9 +2273,10 @@ void MainWindow::on_actionChangeInstIcon_triggered()
     if (dlg.result() == QDialog::Accepted)
     {
         inst->setIconKey(dlg.selectedIconKey);
-        auto icon = APPLICATION->icons()->getIcon(dlg.selectedIconKey);
-        ui->actionChangeInstIcon->setIcon(icon);
-        ui->changeIconButton->setIcon(icon);
+        if (m_selectedInstance == inst)
+        {
+            updateInstanceToolIcon(dlg.selectedIconKey);
+        }
     }
 }
 
