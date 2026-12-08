@@ -800,9 +800,12 @@ void AccountList::fillQueue()
     if (m_defaultAccount && m_defaultAccount->shouldRefresh())
     {
         auto idToRefresh = m_defaultAccount->internalId();
-        m_refreshQueue.push_back(idToRefresh);
-        qDebug() << "AccountList: Queued default account with internal ID "
-                 << idToRefresh << " to refresh first";
+        if (m_refreshQueue.indexOf(idToRefresh) == -1)
+        {
+            m_refreshQueue.push_back(idToRefresh);
+            qDebug() << "AccountList: Queued default account with internal ID "
+                     << idToRefresh << " to refresh first";
+        }
     }
 
     for (int i = 0; i < count(); i++)
@@ -853,6 +856,11 @@ void AccountList::tryNext()
 {
     if (m_currentTask)
     {
+        return;
+    }
+    if (isActive())
+    {
+        m_nextTimer->start(1000 * 20);
         return;
     }
 
