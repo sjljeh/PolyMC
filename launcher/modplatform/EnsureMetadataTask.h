@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QHash>
 #include <QList>
+#include <QMultiHash>
 #include <QString>
 
 #include "ModIndex.h"
@@ -98,5 +99,5 @@ private:
     shared_qobject_ptr<ConcurrentTask> m_hashing_task;
     NetJob::Ptr m_current_task;
     QByteArray m_response;
-    QHash<QString, QString> m_addon_ids;
+    QMultiHash<QString, QString> m_addon_ids;
 };
