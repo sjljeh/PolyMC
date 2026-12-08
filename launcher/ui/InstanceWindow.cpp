@@ -174,6 +174,7 @@ void InstanceWindow::updateLaunchButtons()
         m_killButton->setText(tr("Kill"));
         m_killButton->setObjectName("killButton");
         m_killButton->setToolTip(tr("Kill the running instance"));
+        m_killButton->setEnabled(true);
     }
     else if (!m_instance->canLaunch())
     {
@@ -190,14 +191,12 @@ void InstanceWindow::updateLaunchButtons()
 
         // Disable demo-mode if not available.
         auto instance = dynamic_cast<MinecraftInstance*>(m_instance.get());
-        if (instance)
-        {
-            m_launchDemoButton->setEnabled(instance->supportsDemo());
-        }
+        m_launchDemoButton->setEnabled(instance && instance->supportsDemo());
 
         m_killButton->setText(tr("Launch"));
         m_killButton->setObjectName("launchButton");
         m_killButton->setToolTip(tr("Launch the instance"));
+        m_killButton->setEnabled(true);
     }
     m_pauseButton->setVisible(m_instance->canSuspend());
     if (m_instance->isSuspended())
