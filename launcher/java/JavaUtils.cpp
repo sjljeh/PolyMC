@@ -257,7 +257,7 @@ QList<JavaInstallPtr> JavaUtils::FindJavaFromRegistryKey(DWORD keyType,
             HKEY newKey;
             if (RegOpenKeyExW(
                     HKEY_LOCAL_MACHINE, newKeyName.toStdWString().c_str(), 0,
-                    KEY_READ | KEY_WOW64_64KEY, &newKey) != ERROR_SUCCESS)
+                    KEY_READ | keyType, &newKey) != ERROR_SUCCESS)
             {
                 continue;
             }
