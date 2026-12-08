@@ -147,15 +147,15 @@ void FtbPage::suggestCurrent()
     {
         if (art.type == "square")
         {
-            QString editedLogoName;
-            editedLogoName = selected.name;
+            QString editedLogoName = selected.name;
 
-            auto path = listModel->logoPath(selected.name, art.url);
+            auto path = listModel->logoPath(selected.id, art.url);
             if (!path.isEmpty())
             {
                 dialog->setSuggestedIconFromFile(path + ".small",
                                                  editedLogoName);
             }
+            break;
         }
     }
 }
