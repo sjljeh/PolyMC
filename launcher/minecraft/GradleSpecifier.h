@@ -68,7 +68,7 @@ struct GradleSpecifier
         m_classifier.clear();
         m_extension = DefaultVariable<QString>("jar");
 
-        QRegularExpression matcher(
+        static const QRegularExpression matcher(
             QRegularExpression::anchoredPattern("([^:@]+):([^:@]+):([^:@]+)"
                                                 "(?::([^:@]+))?"
                                                 "(?:@([^:@]+))?"));

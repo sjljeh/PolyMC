@@ -620,7 +620,7 @@ static QString replaceTokensIn(QString text, QMap<QString, QString> with)
 {
     // TODO: does this still work??
     QString result;
-    QRegularExpression token_regexp(
+    static const QRegularExpression token_regexp(
         "\\$\\{(.+)\\}", QRegularExpression::InvertedGreedinessOption);
     QStringList list;
     QRegularExpressionMatchIterator i = token_regexp.globalMatch(text);
@@ -995,7 +995,7 @@ QMap<QString, QString> MinecraftInstance::createCensorFilterFromSession(
 MessageLevel::Enum MinecraftInstance::guessLevel(const QString& line,
                                                  MessageLevel::Enum level)
 {
-    QRegularExpression re(
+    static const QRegularExpression re(
         "\\[(?<timestamp>[0-9:]+)\\] \\[[^/]+/(?<level>[^\\]]+)\\]");
     auto match = re.match(line);
     if (match.hasMatch())
@@ -1054,13 +1054,15 @@ MessageLevel::Enum MinecraftInstance::guessLevel(const QString& line,
     // is + instead of *
     static const QString javaSymbol =
         "([a-zA-Z_$][a-zA-Z\\d_$]*\\.)+[a-zA-Z_$][a-zA-Z\\d_$]*";
-    if (line.contains("Exception in thread") ||
-        line.contains(QRegularExpression("\\s+at " + javaSymbol)) ||
-        line.contains(QRegularExpression("Caused by: " + javaSymbol)) ||
-        line.contains(
-            QRegularExpression("([a-zA-Z_$][a-zA-Z\\d_$]*\\.)+[a-zA-Z_$]?[a-zA-"
-                               "Z\\d_$]*(Exception|Error|Throwable)")) ||
-        line.contains(QRegularExpression("... \\d+ more$")))
+    static const QRegularExpression atJavaSymbolRe("\\s+at " + javaSymbol);
+    static const QRegularExpression causedByRe("Caused by: " + javaSymbol);
+    static const QRegularExpression exceptionRe(
+        "([a-zA-Z_$][a-zA-Z\\d_$]*\\.)+[a-zA-Z_$]?[a-zA-Z\\d_$]*"
+        "(Exception|Error|Throwable)");
+    static const QRegularExpression moreRe("\\.\\.\\. \\d+ more$");
+    if (line.contains("Exception in thread") || line.contains(atJavaSymbolRe) ||
+        line.contains(causedByRe) || line.contains(exceptionRe) ||
+        line.contains(moreRe))
     {
         return MessageLevel::Error;
     }
