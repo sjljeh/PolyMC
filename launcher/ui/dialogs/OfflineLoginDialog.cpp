@@ -54,6 +54,7 @@ void OfflineLoginDialog::accept()
 void OfflineLoginDialog::setUserInputsEnabled(bool enable)
 {
     ui->userTextBox->setEnabled(enable);
+    ui->ignoreUsernameGuidelines->setEnabled(enable);
     ui->buttonBox->setEnabled(enable);
 }
 

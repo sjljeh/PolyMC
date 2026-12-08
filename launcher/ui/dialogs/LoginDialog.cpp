@@ -114,6 +114,7 @@ void LoginDialog::accept()
 
 void LoginDialog::setUserInputsEnabled(bool enable)
 {
+    ui->authlibInjectorBaseTextBox->setEnabled(enable);
     ui->userTextBox->setEnabled(enable);
     ui->passTextBox->setEnabled(enable);
     ui->buttonBox->setEnabled(enable);
