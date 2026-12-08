@@ -51,8 +51,7 @@ public:
     QString dialogTitle() override;
     QList<BasePage*> getPages() override;
 
-    void addSelectedMod(QString name = QString(),
-                        ModDownloadTask* task = nullptr);
+    void addSelectedMod(QString name, ModDownloadTask* task);
     void removeSelectedMod(QString name = QString());
     bool isModSelected(QString name, QString filename) const;
     bool isModSelected(QString name) const;

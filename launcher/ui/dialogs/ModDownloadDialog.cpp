@@ -260,6 +260,10 @@ QList<BasePage*> ModDownloadDialog::getPages()
 void ModDownloadDialog::addSelectedMod(QString name, ModDownloadTask* task)
 {
     removeSelectedMod(name);
+    if (!task)
+    {
+        return;
+    }
     modTask.insert(name, task);
     // Picked by hand, it stays picked
     m_required_by.remove(name);
