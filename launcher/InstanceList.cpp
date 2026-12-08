@@ -530,7 +530,6 @@ InstanceList::InstListError InstanceList::loadList()
     {
         if (existingIds.contains(id))
         {
-            auto instPair = existingIds[id];
             existingIds.remove(id);
             qDebug() << "Should keep and soft-reload" << id;
         }
