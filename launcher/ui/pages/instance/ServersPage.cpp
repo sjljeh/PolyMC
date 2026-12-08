@@ -237,7 +237,8 @@ static bool serializeServerDat(const QString& filename,
         }
         std::ostringstream s;
         nbt::io::write_tag("", *levelInfo, s);
-        QByteArray val(s.str().data(), (int)s.str().size());
+        const std::string data = s.str();
+        QByteArray val(data.data(), static_cast<qsizetype>(data.size()));
         FS::write(filename, val);
         return true;
     }
@@ -608,12 +609,11 @@ private:
                     {
                         break;
                     }
-                    QString jsonStr =
-                        QString::fromUtf8(m_buffer.constData() + pos, jsonLen);
-
                     QJsonParseError parseError;
-                    QJsonDocument doc =
-                        QJsonDocument::fromJson(jsonStr.toUtf8(), &parseError);
+                    QJsonDocument doc = QJsonDocument::fromJson(
+                        QByteArray::fromRawData(m_buffer.constData() + pos,
+                                                jsonLen),
+                        &parseError);
                     if (parseError.error != QJsonParseError::NoError ||
                         !doc.isObject())
                     {
