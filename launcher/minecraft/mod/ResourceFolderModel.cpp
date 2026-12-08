@@ -426,16 +426,22 @@ void ResourceFolderModel::parseTaskFinished()
     m_parse_task_info.erase(info_it);
 
     Task::Ptr task = m_active_parse_tasks.value(ticket);
+    bool succeeded = false;
     if (task)
     {
         if (task->wasSuccessful())
         {
+            succeeded = true;
             onParseSucceeded(ticket, resource->internal_id());
         }
         else if (task->getState() == Task::State::Failed)
         {
             onParseFailed(ticket, resource->internal_id());
         }
+    }
+    if (resource && resource->resolutionTicket() == ticket)
+    {
+        resource->finishResolving(succeeded || resource->isResolved());
     }
     m_active_parse_tasks.remove(ticket);
 }
