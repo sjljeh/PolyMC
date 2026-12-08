@@ -48,6 +48,12 @@ bool NetJob::addNetAction(NetAction::Ptr action)
     return true;
 }
 
+void NetJob::executeTask()
+{
+    m_try = 1;
+    ConcurrentTask::executeTask();
+}
+
 void NetJob::startNext()
 {
     // Don't retry the downloads abort() moved into m_failed
