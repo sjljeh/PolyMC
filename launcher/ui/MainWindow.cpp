@@ -697,8 +697,9 @@ public:
         actionNewsMenuBar->setObjectName(QStringLiteral("actionNewsMenuBar"));
         actionNewsMenuBar.setTextId(
             QT_TRANSLATE_NOOP("MainWindow", "%1 &News"));
-        actionNewsMenuBar.setTooltipId(
-            QT_TRANSLATE_NOOP("MainWindow", "Open the %1 wiki"));
+        actionNewsMenuBar.setTooltipId(QT_TRANSLATE_NOOP(
+            "MainWindow",
+            "Open the development blog to read more news about %1."));
         connect(actionNewsMenuBar, &QAction::triggered, MainWindow,
                 &MainWindow::on_actionMoreNews_triggered);
         all_actions.append(&actionNewsMenuBar);
@@ -740,7 +741,7 @@ public:
         newsToolBar->setIconSize(QSize(16, 16));
         newsToolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         newsToolBar->setFloatable(false);
-        newsToolBar->setWindowTitle(
+        newsToolBar.setWindowTitleId(
             QT_TRANSLATE_NOOP("MainWindow", "News Toolbar"));
 
         actionMoreNews = TranslatedAction(MainWindow);
@@ -998,7 +999,7 @@ public:
                                          Qt::RightToolBarArea);
         instanceToolBar->setToolButtonStyle(Qt::ToolButtonTextOnly);
         instanceToolBar->setFloatable(false);
-        instanceToolBar->setWindowTitle(
+        instanceToolBar.setWindowTitleId(
             QT_TRANSLATE_NOOP("MainWindow", "Instance Toolbar"));
 
         instanceToolBar->addWidget(changeIconButton);
@@ -1106,9 +1107,14 @@ public:
         {
             item->retranslate();
         }
-        // submenu buttons
-        foldersMenuButton->setText(tr("Folders"));
-        helpMenuButton->setText(tr("Help"));
+        if (changeIconButton)
+        {
+            changeIconButton->setToolTip(actionChangeInstIcon->toolTip());
+        }
+        if (renameButton)
+        {
+            renameButton->setToolTip(actionRenameInstance->toolTip());
+        }
         if (instanceSearch)
         {
             instanceSearch->setPlaceholderText(tr("Search instances..."));
@@ -1468,7 +1474,7 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
         }
 
         QAction* actionUndoTrashInstance =
-            new QAction("Undo last trash instance", &myMenu);
+            new QAction(tr("Undo last trash instance"), &myMenu);
         connect(actionUndoTrashInstance, &QAction::triggered, this,
                 &MainWindow::undoTrashInstance);
         actionUndoTrashInstance->setEnabled(
@@ -2946,6 +2952,10 @@ void MainWindow::updateStatusCenter()
     {
         m_statusCenter->setText(
             tr("Total playtime: %1").arg(Time::prettifyDuration(timePlayed)));
+    }
+    else
+    {
+        m_statusCenter->setText(tr("Total playtime: 0s"));
     }
 }
 
