@@ -52,6 +52,7 @@ BaseInstance::BaseInstance(SettingsObjectPtr globalSettings,
     m_settings = settings;
     m_global_settings = globalSettings;
     m_rootDir = rootDir;
+    m_id = QFileInfo(m_rootDir).fileName();
 
     m_settings->registerSetting("name", "Unnamed Instance");
     m_settings->registerSetting("iconKey", "default");
@@ -243,7 +244,7 @@ BaseInstance::Status BaseInstance::currentStatus() const
 
 QString BaseInstance::id() const
 {
-    return QFileInfo(instanceRoot()).fileName();
+    return m_id;
 }
 
 bool BaseInstance::isRunning() const
