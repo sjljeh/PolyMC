@@ -71,7 +71,7 @@ public:
 
     struct SearchArgs
     {
-        int offset;
+        int offset = 0;
         QString search;
         QString sorting;
         ModLoaderTypes loaders;
