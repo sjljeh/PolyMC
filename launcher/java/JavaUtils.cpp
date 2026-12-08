@@ -530,8 +530,11 @@ QList<QString> JavaUtils::FindJavaPaths()
     scanJavaDir(javas, "/app/jdk");
 
     // appimage
-    auto appimagePath = qEnvironmentVariable("APPIMAGE");
-    scanJavaDir(javas, FS::PathCombine(appimagePath, "usr/lib/jvm"));
+    auto appdirPath = qEnvironmentVariable("APPDIR");
+    if (!appdirPath.isEmpty())
+    {
+        scanJavaDir(javas, FS::PathCombine(appdirPath, "usr/lib/jvm"));
+    }
 
     // Default SDKMAN directory can be overwritten via SDKMAN_DIR env var
     // (default $HOME/.sdkman) see https://sdkman.io/install
