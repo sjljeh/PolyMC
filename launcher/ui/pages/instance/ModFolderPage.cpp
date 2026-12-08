@@ -106,13 +106,13 @@ ModFolderPage::ModFolderPage(BaseInstance* inst,
 void ModFolderPage::updateDisableUpdatesAction()
 {
     ui->actionDisableUpdates->setEnabled(
-        ui->treeView->selectionModel()->hasSelection());
+        m_controlsEnabled && ui->treeView->selectionModel()->hasSelection());
     onDisableUpdatesChange();
 }
 
 bool ModFolderPage::checkAllowUpdate()
 {
-    return (!m_instance || !m_instance->isRunning()) &&
+    return m_controlsEnabled &&
            (ui->treeView->selectionModel()->hasSelection() ||
             !m_model->empty());
 }
@@ -134,8 +134,8 @@ void ModFolderPage::onModsUpdateFinished()
 void ModFolderPage::runningStateChanged(bool running)
 {
     ExternalResourcesPage::runningStateChanged(running);
-    ui->actionDownloadItem->setEnabled(!running);
-    ui->actionUpdateItem->setEnabled(!running);
+    updateUpdateAction();
+    updateDisableUpdatesAction();
 }
 
 bool ModFolderPage::shouldDisplay() const
@@ -198,6 +198,11 @@ void ModFolderPage::installMods()
 
 void ModFolderPage::updateMods()
 {
+    if (!m_controlsEnabled)
+    {
+        return;
+    }
+
     bool was_watching = m_model->stopWatching();
 
     auto selection =
@@ -267,6 +272,11 @@ void ModFolderPage::updateMods()
 
 void ModFolderPage::disableUpdates()
 {
+    if (!m_controlsEnabled)
+    {
+        return;
+    }
+
     bool was_watching = m_model->stopWatching();
 
     auto selection =
