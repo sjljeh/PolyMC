@@ -124,10 +124,12 @@ public:
         QFileInfo info(m_path);
         if (info.isDir())
         {
+            m_resultEmitter.emitResultsFailed(m_path);
             return;
         }
         if ((info.suffix().compare("png", Qt::CaseInsensitive) != 0))
         {
+            m_resultEmitter.emitResultsFailed(m_path);
             return;
         }
         int tries = 5;
@@ -135,6 +137,7 @@ public:
         {
             if (!m_cache->stale(m_path))
             {
+                m_resultEmitter.emitResultsReady(m_path);
                 return;
             }
             QImage image(m_path);
@@ -230,7 +233,7 @@ public:
                 m_iconCache.insert(filePath, icon);
                 return icon;
             }
-            if (!m_failed.contains(filePath))
+            if (!m_failed.contains(filePath) && !m_pending.contains(filePath))
             {
                 ((FilterModel*)this)->thumbnailImage(filePath);
             }
@@ -263,6 +266,11 @@ public:
 private:
     void thumbnailImage(QString path)
     {
+        if (m_pending.contains(path))
+        {
+            return;
+        }
+        m_pending.insert(path);
         auto runnable = new ThumbnailRunnable(path, m_thumbnailCache);
         connect(&(runnable->m_resultEmitter), &ThumbnailingResult::resultsReady,
                 this, &FilterModel::thumbnailReady);
@@ -274,22 +282,52 @@ private:
 private slots:
     void thumbnailReady(QString path)
     {
+        m_pending.remove(path);
         QImage image;
         if (m_thumbnailCache->get(path, image))
         {
             m_iconCache.insert(path, QIcon(QPixmap::fromImage(image)));
         }
-        emit layoutChanged();
+        if (auto* fsModel = qobject_cast<QFileSystemModel*>(sourceModel()))
+        {
+            QModelIndex sourceIdx = fsModel->index(path);
+            if (sourceIdx.isValid())
+            {
+                QModelIndex proxyIdx = mapFromSource(sourceIdx);
+                if (proxyIdx.isValid())
+                {
+                    emit dataChanged(proxyIdx, proxyIdx, {Qt::DecorationRole});
+                }
+            }
+        }
+        if (m_needsReload.remove(path))
+        {
+            thumbnailImage(path);
+        }
     }
     void thumbnailFailed(QString path)
     {
+        m_pending.remove(path);
+        if (m_needsReload.remove(path))
+        {
+            thumbnailImage(path);
+            return;
+        }
         m_failed.insert(path);
     }
     void fileChanged(QString filepath)
     {
+        m_failed.remove(filepath);
         m_thumbnailCache->setStale(filepath);
         m_iconCache.remove(filepath);
-        thumbnailImage(filepath);
+        if (m_pending.contains(filepath))
+        {
+            m_needsReload.insert(filepath);
+        }
+        else
+        {
+            thumbnailImage(filepath);
+        }
         // reinsert the path...
         watcher.removePath(filepath);
         watcher.addPath(filepath);
@@ -300,6 +338,8 @@ private:
     mutable QHash<QString, QIcon> m_iconCache;
     QIcon m_placeholder;
     QThreadPool m_thumbnailingPool;
+    QSet<QString> m_pending;
+    QSet<QString> m_needsReload;
     QSet<QString> m_failed;
     QSet<QString> watched;
     QFileSystemWatcher watcher;
