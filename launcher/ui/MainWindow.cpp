@@ -1547,15 +1547,13 @@ void MainWindow::updateToolsMenu()
     QToolButton* launchButton = dynamic_cast<QToolButton*>(
         ui->instanceToolBar->widgetForAction(ui->actionLaunchInstance));
 
-    bool currentInstanceRunning =
-        m_selectedInstance && m_selectedInstance->isRunning();
+    bool canLaunch = m_selectedInstance && m_selectedInstance->canLaunch();
+    auto instance = dynamic_cast<MinecraftInstance*>(m_selectedInstance.get());
+    bool canDemo = canLaunch && instance && instance->supportsDemo();
 
-    ui->actionLaunchInstance->setDisabled(!m_selectedInstance ||
-                                          currentInstanceRunning);
-    ui->actionLaunchInstanceOffline->setDisabled(!m_selectedInstance ||
-                                                 currentInstanceRunning);
-    ui->actionLaunchInstanceDemo->setDisabled(!m_selectedInstance ||
-                                              currentInstanceRunning);
+    ui->actionLaunchInstance->setEnabled(canLaunch);
+    ui->actionLaunchInstanceOffline->setEnabled(canLaunch);
+    ui->actionLaunchInstanceDemo->setEnabled(canDemo);
 
     QMenu* launchMenu = ui->actionLaunchInstance->menu();
     if (launchButton)
@@ -1587,31 +1585,17 @@ void MainWindow::updateToolsMenu()
     normalLaunchOffline->setShortcut(QKeySequence(tr("Ctrl+Shift+O")));
     QAction* normalLaunchDemo = launchMenu->addAction(tr("Launch Demo"));
     normalLaunchDemo->setShortcut(QKeySequence(tr("Ctrl+Alt+O")));
+    normalLaunch->setEnabled(canLaunch);
+    normalLaunchOffline->setEnabled(canLaunch);
+    normalLaunchDemo->setEnabled(canDemo);
     if (m_selectedInstance)
     {
-        normalLaunch->setEnabled(m_selectedInstance->canLaunch());
-        normalLaunchOffline->setEnabled(m_selectedInstance->canLaunch());
-        normalLaunchDemo->setEnabled(m_selectedInstance->canLaunch());
-
         connect(normalLaunch, &QAction::triggered, this,
                 &MainWindow::launchSelectedInstance);
         connect(normalLaunchOffline, &QAction::triggered, this,
                 &MainWindow::launchSelectedInstanceOffline);
         connect(normalLaunchDemo, &QAction::triggered, this,
                 &MainWindow::launchSelectedInstanceDemo);
-    }
-    else
-    {
-        normalLaunch->setDisabled(true);
-        normalLaunchOffline->setDisabled(true);
-        normalLaunchDemo->setDisabled(true);
-    }
-
-    // Disable demo-mode if not available.
-    auto instance = dynamic_cast<MinecraftInstance*>(m_selectedInstance.get());
-    if (instance)
-    {
-        normalLaunchDemo->setEnabled(instance->supportsDemo());
     }
 
     QString profilersTitle = tr("Profilers");
@@ -2758,19 +2742,14 @@ void MainWindow::instanceChanged(const QModelIndex& current,
     {
         ui->instanceToolBar->setEnabled(true);
         ui->setInstanceActionsEnabled(true);
-        ui->actionLaunchInstance->setEnabled(m_selectedInstance->canLaunch());
-        ui->actionLaunchInstanceOffline->setEnabled(
-            m_selectedInstance->canLaunch());
-        ui->actionLaunchInstanceDemo->setEnabled(
-            m_selectedInstance->canLaunch());
-
-        // Disable demo-mode if not available.
+        bool canLaunch = m_selectedInstance->canLaunch();
         auto instance =
             dynamic_cast<MinecraftInstance*>(m_selectedInstance.get());
-        if (instance)
-        {
-            ui->actionLaunchInstanceDemo->setEnabled(instance->supportsDemo());
-        }
+        bool canDemo = canLaunch && instance && instance->supportsDemo();
+
+        ui->actionLaunchInstance->setEnabled(canLaunch);
+        ui->actionLaunchInstanceOffline->setEnabled(canLaunch);
+        ui->actionLaunchInstanceDemo->setEnabled(canDemo);
 
         ui->actionKillInstance->setEnabled(m_selectedInstance->isRunning());
         ui->actionPauseInstance->setEnabled(m_selectedInstance->canSuspend() &&
