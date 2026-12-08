@@ -72,11 +72,6 @@ void AuthlibInjectorStep::perform()
     qDebug() << "Fetching authlib injector API URL";
 }
 
-void AuthlibInjectorStep::rehydrate()
-{
-    // NOOP, for now. We only save bools and there's nothing to check.
-}
-
 void AuthlibInjectorStep::onRequestDone(
     QNetworkReply::NetworkError /*error*/, QByteArray /*data*/,
     QList<QNetworkReply::RawHeaderPair> headers)

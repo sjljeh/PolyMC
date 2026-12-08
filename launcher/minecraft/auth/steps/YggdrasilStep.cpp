@@ -23,11 +23,6 @@ QString YggdrasilStep::describe()
         .arg(m_data->authlibInjectorBaseUrl);
 }
 
-void YggdrasilStep::rehydrate()
-{
-    // NOOP, for now.
-}
-
 void YggdrasilStep::perform()
 {
     if (m_password.size())

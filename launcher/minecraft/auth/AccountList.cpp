@@ -468,8 +468,6 @@ QVariant AccountList::data(const QModelIndex& index, int role) const
                     {
                         return tr("No", "Can Migrate?");
                     }
-                    qWarning() << "Unhandled case in MigrationColumn";
-                    [[fallthrough]];
                 }
                 default:
                     return QVariant();
