@@ -119,6 +119,12 @@ int modrinthDefaultPort(const QUrl& url)
 bool isUnderModrinthApiRoot(const QUrl& url, const QString& root)
 {
     QUrl api(root);
+    if (!url.isValid() || !api.isValid() || api.scheme().isEmpty() ||
+        api.host().isEmpty())
+    {
+        return false;
+    }
+
     if (url.scheme().compare(api.scheme(), Qt::CaseInsensitive) != 0 ||
         url.host().compare(api.host(), Qt::CaseInsensitive) != 0 ||
         url.port(modrinthDefaultPort(url)) !=
@@ -127,13 +133,14 @@ bool isUnderModrinthApiRoot(const QUrl& url, const QString& root)
         return false;
     }
 
-    auto api_path = api.path();
+    auto api_path = api.adjusted(QUrl::NormalizePathSegments).path();
     while (api_path.endsWith('/'))
     {
         api_path.chop(1);
     }
-    return api_path.isEmpty() || url.path() == api_path ||
-           url.path().startsWith(api_path + '/');
+    auto url_path = url.adjusted(QUrl::NormalizePathSegments).path();
+    return api_path.isEmpty() || url_path == api_path ||
+           url_path.startsWith(api_path + '/');
 }
 
 QString modrinthSourceIconPath(const Source& source)
