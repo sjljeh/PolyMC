@@ -146,10 +146,10 @@ void LaunchTask::setCensorFilter(QMap<QString, QString> filter)
     m_censorFilter = filter;
 }
 
-QString LaunchTask::censorPrivateInfo(QString in)
+QString LaunchTask::censorPrivateInfo(QString in) const
 {
-    auto iter = m_censorFilter.begin();
-    while (iter != m_censorFilter.end())
+    auto iter = m_censorFilter.cbegin();
+    while (iter != m_censorFilter.cend())
     {
         in.replace(iter.key(), iter.value());
         iter++;
