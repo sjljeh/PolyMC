@@ -41,6 +41,7 @@
 #include <QDir>
 #include <QItemSelectionModel>
 #include <QMessageBox>
+#include <QPointer>
 #include <QString>
 
 #include <utility>
@@ -274,26 +275,48 @@ void ModFolderPage::disableUpdates()
             .indexes();
     auto mods_list = m_model->selectedMods(selection);
 
-    for (const auto& mod : std::as_const(mods_list))
+    QList<Mod*> missing_metadata;
+    for (auto* mod : std::as_const(mods_list))
     {
-        if (mod->metadata() && mod->metadata()->hasDoUpdates())
+        if (!mod->metadata())
         {
-            mod->metadata()->do_updates == "true"
-                ? mod->metadata()->do_updates = "false"
-                : mod->metadata()->do_updates = "true";
-            QDir Dir = m_model->indexDir();
-            Metadata::update(Dir, *(mod->metadata()));
+            missing_metadata.append(mod);
         }
-        else if (!mod->metadata())
+    }
+
+    const bool generated_single =
+        mods_list.length() == 1 && missing_metadata.length() == 1;
+
+    if (!missing_metadata.isEmpty())
+    {
+        QPointer<ModFolderPage> self(this);
+        auto model = m_model;
+        ModUpdateDialog metadataGenDialog(this, ModAPI::Mod, m_instance,
+                                          m_model, missing_metadata, false);
+        metadataGenDialog.ensureMetadata();
+        if (!self)
         {
-            ModUpdateDialog MetadataGenDialog(this, ModAPI::Mod, m_instance,
-                                              m_model, mods_list, false);
-            MetadataGenDialog.ensureMetadata();
-            // There is still no metadata when the user skipped it, or the mod
-            // wasn't found anywhere
-            if (mods_list.length() > 1 && mod->metadata())
+            if (was_watching)
             {
-                mod->metadata()->do_updates = "false";
+                model->startWatching();
+            }
+            return;
+        }
+    }
+
+    if (!generated_single)
+    {
+        QDir dir = m_model->indexDir();
+        for (const auto& mod : std::as_const(mods_list))
+        {
+            if (mod->metadata())
+            {
+                mod->metadata()->do_updates =
+                    (mod->metadata()->hasDoUpdates() &&
+                     mod->metadata()->do_updates == "true")
+                        ? "false"
+                        : "true";
+                Metadata::update(dir, *(mod->metadata()));
             }
         }
     }
@@ -314,7 +337,7 @@ void ModFolderPage::onDisableUpdatesChange()
             .indexes();
     auto mods_list = m_model->selectedMods(selection);
 
-    if (ui->treeView->selectionModel()->hasSelection())
+    if (ui->treeView->selectionModel()->hasSelection() && !mods_list.isEmpty())
     {
         if (mods_list.length() > 1)
         {
