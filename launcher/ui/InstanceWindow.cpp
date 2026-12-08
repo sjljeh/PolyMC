@@ -325,6 +325,7 @@ bool InstanceWindow::requestClose()
 {
     if (m_container->prepareToClose())
     {
+        m_doNotSave = true;
         close();
         return true;
     }
