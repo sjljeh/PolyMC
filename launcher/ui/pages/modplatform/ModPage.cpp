@@ -321,7 +321,7 @@ void ModPage::onModSelected()
     updateSelectionButton();
 
     /* Force redraw on the mods list when the selection changes */
-    ui->packView->adjustSize();
+    ui->packView->viewport()->update();
 }
 
 /******** Make changes to the UI ********/
