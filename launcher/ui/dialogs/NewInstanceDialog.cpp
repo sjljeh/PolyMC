@@ -73,11 +73,18 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
 
     auto groupList = APPLICATION->instances()->getGroups();
     auto groups = QSet<QString>(groupList.begin(), groupList.end());
+    groups.remove("");
+    if (!initialGroup.isEmpty())
+    {
+        groups.remove(initialGroup);
+    }
     groupList = groups.values();
 
     groupList.sort(Qt::CaseInsensitive);
-    groupList.removeOne("");
-    groupList.push_front(initialGroup);
+    if (!initialGroup.isEmpty())
+    {
+        groupList.push_front(initialGroup);
+    }
     groupList.push_front("");
     ui->groupBox->addItems(groupList);
     int index = groupList.indexOf(initialGroup);
@@ -233,8 +240,11 @@ void NewInstanceDialog::setSuggestedIcon(const QString& key)
 
 InstanceTask* NewInstanceDialog::extractTask()
 {
-    InstanceTask* extracted = creationTask.get();
-    creationTask.release();
+    InstanceTask* extracted = creationTask.release();
+    if (!extracted)
+    {
+        return nullptr;
+    }
 
     InstanceName inst_name(ui->instNameTextBox->placeholderText().trimmed(),
                            importVersion);
