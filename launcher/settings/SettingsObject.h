@@ -216,8 +216,12 @@ protected:
 
     friend class Setting;
 
+private slots:
+    void onSettingChanged(const Setting& setting, const QVariant& value);
+
 private:
     QMap<QString, std::shared_ptr<Setting>> m_settings;
+    const Setting* m_reloadingSetting = nullptr;
 
 protected:
     bool m_suspendSave = false;
