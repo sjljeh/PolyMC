@@ -69,7 +69,6 @@ MSALoginDialog::MSALoginDialog(QWidget* parent)
     ui->setupUi(this);
     ui->progressBar->setVisible(false);
     ui->actionButton->setVisible(false);
-    // ui->buttonBox->button(QDialogButtonBox::Cancel)->setEnabled(false);
 
     connect(ui->buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
@@ -79,7 +78,6 @@ MSALoginDialog::MSALoginDialog(QWidget* parent)
 
 int MSALoginDialog::exec()
 {
-    setUserInputsEnabled(false);
     ui->progressBar->setVisible(true);
 
     // Setup the login task and start it
@@ -174,11 +172,6 @@ void MSALoginDialog::hideVerificationUriAndCode()
     ui->actionButton->setVisible(false);
 }
 
-void MSALoginDialog::setUserInputsEnabled(bool enable)
-{
-    ui->buttonBox->setEnabled(enable);
-}
-
 void MSALoginDialog::onTaskFailed(const QString& reason)
 {
     // Set message
@@ -197,8 +190,6 @@ void MSALoginDialog::onTaskFailed(const QString& reason)
     }
     ui->label->setText(processed);
 
-    // Re-enable user-interaction
-    setUserInputsEnabled(true);
     ui->progressBar->setVisible(false);
     ui->actionButton->setVisible(false);
 }
