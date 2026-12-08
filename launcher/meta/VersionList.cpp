@@ -227,8 +227,16 @@ static const Meta::VersionPtr& getBetterVersion(const Meta::VersionPtr& a,
         // newer of same type wins
         return (a->rawTime() > b->rawTime() ? a : b);
     }
-    // 'release' type wins
-    return (a->type() == "release" ? a : b);
+    // 'release' type wins over non-release types
+    if (a->type() == "release")
+    {
+        return a;
+    }
+    if (b->type() == "release")
+    {
+        return b;
+    }
+    return (a->rawTime() > b->rawTime() ? a : b);
 }
 
 void VersionList::mergeFromIndex(const VersionListPtr& other)
@@ -258,6 +266,7 @@ void VersionList::merge(const VersionListPtr& other)
     }
     m_versions.clear();
     m_versionRows.clear();
+    m_recommended.reset();
     m_versionRows.reserve(other->m_versions.size());
     if (other->m_versions.isEmpty())
     {
