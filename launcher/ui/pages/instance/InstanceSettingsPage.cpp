@@ -507,8 +507,11 @@ void InstanceSettingsPage::loadSettings()
 
     ui->accountGroupBox->setChecked(
         m_settings->get("OverrideAccount").toBool());
+    ui->accountComboBox->clear();
     if (m_accounts->count() > 0)
     {
+        ui->accountComboBox->setEnabled(true);
+        ui->accountComboBox->setPlaceholderText(tr("No account selected"));
         for (int i = 0; i < m_accounts->count(); i++)
         {
             MinecraftAccountPtr account = m_accounts->at(i);
