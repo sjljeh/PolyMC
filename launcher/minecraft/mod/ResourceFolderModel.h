@@ -273,6 +273,12 @@ private:
     void updateTaskFinished();
 
 protected:
+    virtual bool updateUnchangedResource(Resource* /*current*/,
+                                         Resource* /*updated*/)
+    {
+        return false;
+    }
+
     // Represents the relationship between a column's index (represented by the
     // list index), and it's sorting key. As such, the order in with they appear
     // is very important!
@@ -360,6 +366,13 @@ void ResourceFolderModel::applyUpdates(QSet<QString>& current_set,
             if (new_resource->dateTimeChanged() ==
                 current_resource->dateTimeChanged())
             {
+                if (updateUnchangedResource(current_resource.get(),
+                                            new_resource.get()))
+                {
+                    emit dataChanged(
+                        index(row, 0),
+                        index(row, columnCount(QModelIndex()) - 1));
+                }
                 // no significant change, ignore...
                 continue;
             }
