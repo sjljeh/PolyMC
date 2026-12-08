@@ -211,11 +211,9 @@ bool LoggedProcess::resume()
     if (!m_suspender.resume())
     {
         emit log({tr("Couldn't resume the process.")}, MessageLevel::Error);
+        return false;
     }
-    else
-    {
-        emit log({tr("Process resumed.")}, MessageLevel::Launcher);
-    }
+    emit log({tr("Process resumed.")}, MessageLevel::Launcher);
     emit suspendStateChanged();
     return true;
 }
