@@ -20,15 +20,26 @@ QString AuthlibInjectorStep::describe()
 void AuthlibInjectorStep::perform()
 {
     // Default to the same as the base URL
-    QUrl url(m_data->authlibInjectorBaseUrl);
+    QString base = m_data->authlibInjectorBaseUrl.trimmed();
+    QUrl url(base);
     if (url.scheme() != "http" && url.scheme() != "https")
     {
-        QString base = m_data->authlibInjectorBaseUrl;
+        qsizetype sepIdx = base.indexOf('/');
+        for (QChar sep : {'?', '#'})
+        {
+            qsizetype idx = base.indexOf(sep);
+            if (idx != -1 && (sepIdx == -1 || idx < sepIdx))
+            {
+                sepIdx = idx;
+            }
+        }
+        QString hostPart = sepIdx == -1 ? base : base.left(sepIdx);
+        QString suffix = sepIdx == -1 ? QString() : base.mid(sepIdx);
         QHostAddress literal;
-        if (literal.setAddress(base) &&
+        if (literal.setAddress(hostPart) &&
             literal.protocol() == QAbstractSocket::IPv6Protocol)
         {
-            base = '[' + base + ']';
+            base = '[' + hostPart + ']' + suffix;
         }
         url = QUrl("https://" + base);
     }
