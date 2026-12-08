@@ -511,6 +511,7 @@ void PackProfile::componentDataChanged()
             emit dataChanged(
                 createIndex(index, 0),
                 createIndex(index, columnCount(QModelIndex()) - 1));
+            invalidateLaunchProfile();
             scheduleSave();
             return;
         }
@@ -1051,6 +1052,17 @@ bool PackProfile::installCustomJar_internal(QString filepath)
     file.write(OneSixVersionFormat::versionFileToJson(f).toJson());
     file.close();
 
+    for (int i = 0; i < d->components.size(); ++i)
+    {
+        if (d->components[i]->getID() == f->uid)
+        {
+            beginRemoveRows(QModelIndex(), i, i);
+            d->components.removeAt(i);
+            d->componentIndex.remove(f->uid);
+            endRemoveRows();
+            break;
+        }
+    }
     appendComponent(new Component(this, f->uid, f));
 
     scheduleSave();
@@ -1097,6 +1109,7 @@ bool PackProfile::setComponentVersion(const QString& uid,
         {
             component->setVersion(version);
             component->setImportant(important);
+            invalidateLaunchProfile();
             return true;
         }
         return false;
@@ -1108,6 +1121,7 @@ bool PackProfile::setComponentVersion(const QString& uid,
         component->m_version = version;
         component->m_important = important;
         appendComponent(component);
+        invalidateLaunchProfile();
         return true;
     }
 }
