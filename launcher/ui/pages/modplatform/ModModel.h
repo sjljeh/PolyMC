@@ -139,7 +139,7 @@ protected:
 
     NetJob::Ptr m_versions_job;
     QByteArray m_versions_response;
-    QString m_versions_addon;
+    QVariant m_versions_addon;
     QPersistentModelIndex m_versions_index;
 };
 }  // namespace ModPlatform

@@ -333,10 +333,12 @@ void ModPage::retranslate()
 
 void ModPage::updateModVersions(int prev_count)
 {
-    auto packProfile =
-        (dynamic_cast<MinecraftInstance*>(m_instance))->getPackProfile();
-
-    QString mcVersion = packProfile->getComponentVersion("net.minecraft");
+    auto* instance = dynamic_cast<MinecraftInstance*>(m_instance);
+    if (!instance)
+    {
+        return;
+    }
+    auto packProfile = instance->getPackProfile();
 
     ui->versionSelectionBox->clear();
     for (int i = 0; i < current.versions.size(); i++)

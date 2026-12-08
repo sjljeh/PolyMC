@@ -150,17 +150,20 @@ bool ListModel::setData(const QModelIndex& index, const QVariant& value,
 void ListModel::requestModVersions(ModPlatform::IndexedPack const& current,
                                    QModelIndex index)
 {
-    auto profile = (dynamic_cast<MinecraftInstance*>(
-                        (dynamic_cast<ModPage*>(parent()))->m_instance))
-                       ->getPackProfile();
+    auto* instance = dynamic_cast<MinecraftInstance*>(m_parent->m_instance);
+    if (!instance)
+    {
+        return;
+    }
+    auto profile = instance->getPackProfile();
 
     stopModModelJob(m_versions_job.get(), this);
 
-    m_versions_addon = current.addonId.toString();
+    m_versions_addon = current.addonId;
     m_versions_index = index;
     m_versions_job = m_parent->apiProvider()->getVersions(
-        {m_versions_addon, getMineVersions(), profile->getModLoaders(),
-         m_parent->resourceType()},
+        {m_versions_addon.toString(), getMineVersions(),
+         profile->getModLoaders(), m_parent->resourceType()},
         &m_versions_response);
     connect(m_versions_job.get(), &NetJob::succeeded, this,
             &ListModel::versionRequestSucceeded);
@@ -171,9 +174,12 @@ void ListModel::requestModVersions(ModPlatform::IndexedPack const& current,
 
 void ListModel::performPaginatedSearch()
 {
-    auto profile = (dynamic_cast<MinecraftInstance*>(
-                        (dynamic_cast<ModPage*>(parent()))->m_instance))
-                       ->getPackProfile();
+    auto* instance = dynamic_cast<MinecraftInstance*>(m_parent->m_instance);
+    if (!instance)
+    {
+        return;
+    }
+    auto profile = instance->getPackProfile();
 
     stopModModelJob(jobPtr.get(), this);
     searchState = None;

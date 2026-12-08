@@ -44,16 +44,12 @@
 #include <QString>
 #include <QVariant>
 
-#include <list>
-
 #include "modplatform/modrinth/ModrinthPackManifest.h"
 #include "net/NetJob.h"
 #include "ui/pages/modplatform/modrinth/ModrinthPage.h"
 
 class LogoCache;
 class ModrinthExtraProjects;
-class ModPage;
-class Version;
 
 namespace Modrinth
 {
@@ -87,11 +83,6 @@ public:
     bool setData(const QModelIndex& index, const QVariant& value,
                  int role) override;
 
-    inline void setActiveJob(NetJob::Ptr ptr)
-    {
-        jobPtr = ptr;
-    }
-
     /* Ask the API for more information */
     void fetchMore(const QModelIndex& parent) override;
     void refresh();
@@ -111,9 +102,6 @@ public slots:
 
 protected slots:
     void performPaginatedSearch();
-
-protected:
-    inline std::list<Version> getMineVersions() const;
 
 private:
     void onSearchSucceeded();
@@ -143,7 +131,6 @@ protected:
     NetJob::Ptr jobPtr;
 
     QByteArray m_all_response;
-    QByteArray m_specific_response;
 
     int m_modpacks_per_page = 20;
 
