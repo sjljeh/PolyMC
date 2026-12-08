@@ -257,7 +257,7 @@ bool ModrinthCreationTask::createInstance()
     QString parent_folder(FS::PathCombine(m_stagingPath, "mrpack"));
 
     QString index_path = FS::PathCombine(m_stagingPath, "modrinth.index.json");
-    if (m_files.empty() && !parseManifest(index_path, m_files, true, true))
+    if (!m_manifest_parsed && !parseManifest(index_path, m_files, true, true))
     {
         return false;
     }
@@ -681,6 +681,11 @@ bool ModrinthCreationTask::parseManifest(const QString& index_path,
     {
         setError(tr("Could not understand pack index:\n") + e.cause());
         return false;
+    }
+
+    if (set_managed_info)
+    {
+        m_manifest_parsed = true;
     }
 
     return true;
