@@ -275,11 +275,38 @@ void ModrinthSourceDialog::onUserFinished()
             tr("Couldn't verify the token: %1").arg(reply->errorString()));
         return;
     }
+    if (status < 200 || status >= 300)
+    {
+        if (status >= 300 && status < 400)
+        {
+            m_test_result->setText(
+                m_search_result + "\n" +
+                tr("Couldn't verify the token: unexpected redirect (HTTP %1).")
+                    .arg(status));
+        }
+        else
+        {
+            m_test_result->setText(
+                m_search_result + "\n" +
+                tr("Couldn't verify the token: HTTP %1.").arg(status));
+        }
+        return;
+    }
 
-    auto user = QJsonDocument::fromJson(reply->readAll()).object();
-    m_test_result->setText(
-        m_search_result + "\n" +
-        tr("Signed in as %1.").arg(user.value("username").toString()));
+    QJsonParseError parse_error{};
+    auto doc = QJsonDocument::fromJson(reply->readAll(), &parse_error);
+    const auto username = doc.object().value("username").toString();
+    if (parse_error.error != QJsonParseError::NoError || !doc.isObject() ||
+        username.isEmpty())
+    {
+        m_test_result->setText(
+            m_search_result + "\n" +
+            tr("Couldn't verify the token: invalid server response."));
+        return;
+    }
+
+    m_test_result->setText(m_search_result + "\n" +
+                           tr("Signed in as %1.").arg(username));
 }
 
 void ModrinthSourceDialog::stopTest()
