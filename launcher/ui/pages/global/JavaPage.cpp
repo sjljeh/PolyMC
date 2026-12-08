@@ -262,7 +262,7 @@ void JavaPage::on_removeJavaBtn_clicked()
             QMessageBox::Warning)
             ->exec();
     }
-    if (ui->javaPathTextBox->text() == runtime->javaPath)
+    else if (ui->javaPathTextBox->text() == runtime->javaPath)
     {
         ui->javaPathTextBox->clear();
     }
