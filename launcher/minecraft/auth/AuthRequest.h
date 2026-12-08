@@ -53,6 +53,11 @@ protected slots:
     void onUploadProgress(qint64 uploaded, qint64 total);
 
 public:
+    QUrl url() const
+    {
+        return url_;
+    }
+
     QNetworkReply::NetworkError error_;
     int httpStatus_ = 0;
     QString errorString_;

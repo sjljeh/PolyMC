@@ -1,8 +1,9 @@
 #pragma once
+#include <QByteArray>
+#include <QList>
+#include <QNetworkReply>
 #include <QObject>
 #include <QString>
-#include <QNetworkReply>
-#include <memory>
 
 #include "minecraft/auth/AuthStep.h"
 
@@ -20,8 +21,6 @@ public:
     QString describe() override;
 
 private slots:
-    void onRequestDone();
-
-private:
-    std::unique_ptr<QNetworkReply> m_reply;
+    void onRequestDone(QNetworkReply::NetworkError error, QByteArray data,
+                       QList<QNetworkReply::RawHeaderPair> headers);
 };
