@@ -39,6 +39,10 @@ SettingsObject::~SettingsObject()
 std::shared_ptr<Setting> SettingsObject::registerOverride(
     std::shared_ptr<Setting> original, std::shared_ptr<Setting> gate)
 {
+    if (!original || !gate)
+    {
+        return nullptr;
+    }
     if (contains(original->id()))
     {
         qCritical() << QString(
@@ -56,6 +60,10 @@ std::shared_ptr<Setting> SettingsObject::registerOverride(
 std::shared_ptr<Setting> SettingsObject::registerPassthrough(
     std::shared_ptr<Setting> original, std::shared_ptr<Setting> gate)
 {
+    if (!original)
+    {
+        return nullptr;
+    }
     if (contains(original->id()))
     {
         qCritical() << QString(
