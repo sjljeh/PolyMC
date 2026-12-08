@@ -771,7 +771,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         QString proxyTypeStr = settings()->get("ProxyType").toString();
         QString addr = settings()->get("ProxyAddr").toString();
-        int port = settings()->get("ProxyPort").value<qint16>();
+        quint16 port = settings()->get("ProxyPort").value<quint16>();
         QString user = settings()->get("ProxyUser").toString();
         QString pass = settings()->get("ProxyPass").toString();
         updateProxySettings(proxyTypeStr, addr, port, user, pass);
@@ -1712,16 +1712,18 @@ void Application::updateProxySettings(QString proxyTypeStr, QString addr,
         addr = addr.mid(1, addr.size() - 2);
     }
 
+    const auto proxyPort = static_cast<quint16>(qBound(0, port, 65535));
+
     // Set the application proxy settings.
     if (proxyTypeStr == "SOCKS5")
     {
         QNetworkProxy::setApplicationProxy(QNetworkProxy(
-            QNetworkProxy::Socks5Proxy, addr, port, user, password));
+            QNetworkProxy::Socks5Proxy, addr, proxyPort, user, password));
     }
     else if (proxyTypeStr == "HTTP")
     {
         QNetworkProxy::setApplicationProxy(QNetworkProxy(
-            QNetworkProxy::HttpProxy, addr, port, user, password));
+            QNetworkProxy::HttpProxy, addr, proxyPort, user, password));
     }
     else if (proxyTypeStr == "None")
     {
