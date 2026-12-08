@@ -556,7 +556,6 @@ static bool getTrivialComponentChanges(const ComponentIndex& index,
                 }
                 else
                 {
-                    toAdd.insert(req);
                     decision = Decision::Missing;
                 }
                 break;
@@ -568,7 +567,6 @@ static bool getTrivialComponentChanges(const ComponentIndex& index,
                 const auto& compIter = index.find(req.uid);
                 if (compIter == index.cend())
                 {
-                    toAdd.insert(req);
                     decision = Decision::Missing;
                     break;
                 }

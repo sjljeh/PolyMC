@@ -79,7 +79,6 @@ struct GradleSpecifier
             m_invalidValue = value;
             return *this;
         }
-        auto elements = match.captured();
         m_groupId = match.captured(1);
         m_artifactId = match.captured(2);
         m_version = match.captured(3);

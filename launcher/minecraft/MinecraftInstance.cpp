@@ -622,7 +622,6 @@ static QString replaceTokensIn(QString text, QMap<QString, QString> with)
     QString result;
     static const QRegularExpression token_regexp(
         "\\$\\{(.+)\\}", QRegularExpression::InvertedGreedinessOption);
-    QStringList list;
     QRegularExpressionMatchIterator i = token_regexp.globalMatch(text);
     int lastCapturedEnd = 0;
     while (i.hasNext())
@@ -1273,7 +1272,7 @@ shared_qobject_ptr<LaunchTask> MinecraftInstance::createLaunchTask(
 
     // print some instance info here...
     {
-        process->appendStep(new PrintInstanceInfo(pptr, session, serverToJoin));
+        process->appendStep(new PrintInstanceInfo(pptr, serverToJoin));
     }
 
     // extract native jars if needed
