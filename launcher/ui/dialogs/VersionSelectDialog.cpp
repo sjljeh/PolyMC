@@ -15,6 +15,7 @@
 
 #include "VersionSelectDialog.h"
 
+#include <QCloseEvent>
 #include <QtWidgets/QDialogButtonBox>
 #include <QtWidgets/QHBoxLayout>
 #include <QtWidgets/QPushButton>
@@ -28,7 +29,7 @@
 
 VersionSelectDialog::VersionSelectDialog(BaseVersionList* vlist, QString title,
                                          QWidget* parent, bool cancelable)
-    : QDialog(parent)
+    : QDialog(parent), m_cancelable(cancelable)
 {
     setObjectName(QStringLiteral("VersionSelectDialog"));
     resize(450, 347);
@@ -65,10 +66,30 @@ VersionSelectDialog::VersionSelectDialog(BaseVersionList* vlist, QString title,
 
     m_vlist = vlist;
 
-    if (!cancelable)
+    if (!m_cancelable)
     {
         m_buttonBox->button(QDialogButtonBox::Cancel)->setEnabled(false);
+        setWindowFlag(Qt::WindowCloseButtonHint, false);
     }
+}
+
+void VersionSelectDialog::reject()
+{
+    if (!m_cancelable)
+    {
+        return;
+    }
+    QDialog::reject();
+}
+
+void VersionSelectDialog::closeEvent(QCloseEvent* event)
+{
+    if (!m_cancelable)
+    {
+        event->ignore();
+        return;
+    }
+    QDialog::closeEvent(event);
 }
 
 void VersionSelectDialog::retranslate()

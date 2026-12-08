@@ -21,6 +21,7 @@
 #include "BaseVersion.h"
 #include "BaseVersionList.h"
 
+class QCloseEvent;
 class QVBoxLayout;
 class QHBoxLayout;
 class QDialogButtonBox;
@@ -47,6 +48,12 @@ public:
     void setEmptyErrorString(QString emptyErrorString);
     void setResizeOn(int column);
 
+public slots:
+    void reject() override;
+
+protected:
+    void closeEvent(QCloseEvent* event) override;
+
 private slots:
     void on_refreshButton_clicked();
 
@@ -63,4 +70,5 @@ private:
     BaseVersionList* m_vlist = nullptr;
 
     int resizeOnColumn = -1;
+    bool m_cancelable = true;
 };
