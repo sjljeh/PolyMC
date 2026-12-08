@@ -114,7 +114,11 @@ void MSAStep::perform()
             extraOpts["prompt"] = "select_account";
             m_oauth2->setExtraRequestParams(extraOpts);
 
+            const QString internalId = m_data->internalId;
+            const AccountState accountState = m_data->accountState;
             *m_data = AccountData();
+            m_data->internalId = internalId;
+            m_data->accountState = accountState;
             m_data->msaClientID = m_clientId;
             m_oauth2->login();
             return;
