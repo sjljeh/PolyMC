@@ -6,6 +6,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QList>
+#include <QSet>
 #include <QString>
 #include <QVariant>
 
@@ -113,6 +114,7 @@ protected:
     ModPage* m_parent;
 
     QList<ModPlatform::IndexedPack> modpacks;
+    QSet<QString> m_listedIds;
 
     LogoCache* m_logos;
 

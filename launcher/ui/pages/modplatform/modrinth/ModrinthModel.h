@@ -40,6 +40,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QList>
+#include <QSet>
 #include <QString>
 #include <QVariant>
 
@@ -124,6 +125,7 @@ protected:
     ModrinthPage* m_parent;
 
     QList<Modrinth::Modpack> modpacks;
+    QSet<QString> m_listedIds;
 
     LogoCache* m_logos;
 

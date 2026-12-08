@@ -201,17 +201,10 @@ void ListModel::addExtraPacks(const QList<ModPlatform::IndexedPack>& packs)
     QList<ModPlatform::IndexedPack> new_packs;
     for (const auto& pack : packs)
     {
-        bool listed = false;
-        for (const auto& other : std::as_const(modpacks))
+        const QString id = pack.addonId.toString();
+        if (!m_listedIds.contains(id))
         {
-            if (other.addonId == pack.addonId)
-            {
-                listed = true;
-                break;
-            }
-        }
-        if (!listed)
-        {
+            m_listedIds.insert(id);
             new_packs.append(pack);
         }
     }
@@ -222,10 +215,9 @@ void ListModel::addExtraPacks(const QList<ModPlatform::IndexedPack>& packs)
     }
 
     beginInsertRows(QModelIndex(), 0, new_packs.size() - 1);
-    for (int i = 0; i < new_packs.size(); i++)
-    {
-        modpacks.insert(i, new_packs.at(i));
-    }
+    new_packs.reserve(new_packs.size() + modpacks.size());
+    new_packs.append(modpacks);
+    modpacks = std::move(new_packs);
     endInsertRows();
 }
 
@@ -263,6 +255,7 @@ void ListModel::refresh()
     {
         beginResetModel();
         modpacks.clear();
+        m_listedIds.clear();
         endResetModel();
         searchState = None;
     }
@@ -336,17 +329,10 @@ void ListModel::searchRequestFinished(QJsonDocument& doc)
             loadIndexedPack(pack, packObj);
 
             // Projects found besides the search may be in it too
-            bool listed = false;
-            for (const auto& other : std::as_const(modpacks))
+            const QString id = pack.addonId.toString();
+            if (!m_listedIds.contains(id))
             {
-                if (other.addonId == pack.addonId)
-                {
-                    listed = true;
-                    break;
-                }
-            }
-            if (!listed)
-            {
+                m_listedIds.insert(id);
                 newList.append(pack);
             }
         }
@@ -437,6 +423,7 @@ void ListModel::searchRequestFailed(QString /*reason*/)
     {
         beginResetModel();
         modpacks.clear();
+        m_listedIds.clear();
         endResetModel();
 
         nextSearchOffset = 0;
@@ -453,6 +440,7 @@ void ListModel::searchRequestAborted()
     {
         beginResetModel();
         modpacks.clear();
+        m_listedIds.clear();
         endResetModel();
 
         searchState = None;
