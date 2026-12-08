@@ -546,31 +546,31 @@ public:
 
         mainToolBar->addAction(actionSettings);
 
-        helpMenu = new QMenu(MainWindow);
-        helpMenu->setToolTipsVisible(true);
+        QMenu* toolbarHelpMenu = new QMenu(MainWindow);
+        toolbarHelpMenu->setToolTipsVisible(true);
 
         if (!BuildConfig.BUG_TRACKER_URL.isEmpty())
         {
-            helpMenu->addAction(actionReportBug);
+            toolbarHelpMenu->addAction(actionReportBug);
         }
 
         if (!BuildConfig.DISCORD_URL.isEmpty())
         {
-            helpMenu->addAction(actionDISCORD);
+            toolbarHelpMenu->addAction(actionDISCORD);
         }
 
         if (!BuildConfig.SUBREDDIT_URL.isEmpty())
         {
-            helpMenu->addAction(actionREDDIT);
+            toolbarHelpMenu->addAction(actionREDDIT);
         }
 
-        helpMenu->addAction(actionAbout);
+        toolbarHelpMenu->addAction(actionAbout);
 
         helpMenuButton = TranslatedToolButton(MainWindow);
         helpMenuButton.setTextId(QT_TRANSLATE_NOOP("MainWindow", "Help"));
         helpMenuButton.setTooltipId(
             QT_TRANSLATE_NOOP("MainWindow", "Get help with %1 or Minecraft."));
-        helpMenuButton->setMenu(helpMenu);
+        helpMenuButton->setMenu(toolbarHelpMenu);
         helpMenuButton->setPopupMode(QToolButton::InstantPopup);
         helpMenuButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         helpMenuButton->setIcon(APPLICATION->getThemedIcon("help"));
@@ -1925,26 +1925,6 @@ void MainWindow::updateNotAvailable()
     dlg.exec();
 }
 
-QList<int> stringToIntList(const QString& string)
-{
-    QStringList split = string.split(',', Qt::SkipEmptyParts);
-    QList<int> out;
-    for (int i = 0; i < split.size(); ++i)
-    {
-        out.append(split.at(i).toInt());
-    }
-    return out;
-}
-QString intListToString(const QList<int>& list)
-{
-    QStringList slist;
-    for (int i = 0; i < list.size(); ++i)
-    {
-        slist.append(QString::number(list.at(i)));
-    }
-    return slist.join(',');
-}
-
 void MainWindow::downloadUpdates(GoUpdate::Status status)
 {
     if (!APPLICATION->updatesAreAllowed())
@@ -2151,41 +2131,6 @@ void MainWindow::on_actionCopyInstance_triggered()
     unique_qobject_ptr<Task> task(
         APPLICATION->instances()->wrapInstanceTask(copyTask));
     runModalTask(task.get());
-}
-
-void MainWindow::onInstanceUpdateFailed(QString reason)
-{
-    QString error = QString("Instance load failed: %1").arg(reason);
-    CustomMessageBox::selectable(this, tr("Error"), error, QMessageBox::Warning)
-        ->show();
-}
-
-void MainWindow::finalizeInstance(InstancePtr inst)
-{
-    view->updateGeometries();
-    setSelectedInstanceById(inst->id());
-    if (APPLICATION->accounts()->drmCheck())
-    {
-        ProgressDialog loadDialog(this);
-        auto update = inst->createUpdateTask(Net::Mode::Online);
-        connect(update.get(), &Task::failed, this,
-                &MainWindow::onInstanceUpdateFailed);
-        if (update)
-        {
-            loadDialog.setSkipButton(true, tr("Abort"));
-            loadDialog.execWithTask(update.get());
-        }
-    }
-    else
-    {
-        CustomMessageBox::selectable(
-            this, tr("Error"),
-            tr("The launcher cannot download Minecraft or update instances "
-               "unless you have at least "
-               "one account added.\nPlease add your Minecraft account."),
-            QMessageBox::Warning)
-            ->show();
-    }
 }
 
 void MainWindow::addInstance(QString url)
@@ -2749,24 +2694,6 @@ void MainWindow::on_actionResumeInstance_triggered()
             launchTask->resume();
         }
     }
-}
-
-void MainWindow::taskEnd()
-{
-    QObject* sender = QObject::sender();
-    if (sender == m_versionLoadTask)
-    {
-        m_versionLoadTask = NULL;
-    }
-
-    sender->deleteLater();
-}
-
-void MainWindow::startTask(Task* task)
-{
-    connect(task, &Task::succeeded, this, &MainWindow::taskEnd);
-    connect(task, &Task::failed, this, &MainWindow::taskEnd);
-    task->start();
 }
 
 void MainWindow::instanceChanged(const QModelIndex& current,

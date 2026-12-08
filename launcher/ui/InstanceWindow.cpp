@@ -137,10 +137,6 @@ InstanceWindow::InstanceWindow(InstancePtr instance, QWidget* parent)
 
     // set up instance and launch process recognition
     {
-        auto launchTask = m_instance->getLaunchTask();
-        instanceLaunchTaskChanged(launchTask);
-        connect(m_instance.get(), &BaseInstance::launchTaskChanged, this,
-                &InstanceWindow::instanceLaunchTaskChanged);
         connect(m_instance.get(), &BaseInstance::runningStatusChanged, this,
                 &InstanceWindow::runningStateChanged);
         connect(m_instance.get(), &BaseInstance::suspendStatusChanged, this,
@@ -222,12 +218,6 @@ void InstanceWindow::on_btnLaunchMinecraftOffline_clicked()
 void InstanceWindow::on_btnLaunchMinecraftDemo_clicked()
 {
     APPLICATION->launch(m_instance, false, true, nullptr);
-}
-
-void InstanceWindow::instanceLaunchTaskChanged(
-    shared_qobject_ptr<LaunchTask> proc)
-{
-    m_proc = proc;
 }
 
 void InstanceWindow::runningStateChanged(bool running)

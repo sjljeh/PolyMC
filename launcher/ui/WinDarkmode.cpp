@@ -32,24 +32,6 @@ BOOL IsWindows10_Only()
 }
 }  // namespace
 
-BOOL IsWindows8_0_Only()
-{
-    HMODULE hKern32 = GetModuleHandleW(L"kernel32.dll");
-    return GetProcAddress(hKern32, "CreateFile2") !=
-               NULL  //  Export added in 6.2 (8)
-           && GetProcAddress(hKern32, "AppXFreeMemory") !=
-                  NULL;  // Export added in 6.2 (8), removed in 6.3 (8.1)
-}
-
-BOOL IsWindows8_1_Only()
-{
-    HMODULE hKern32 = GetModuleHandleW(L"kernel32.dll");
-    return GetProcAddress(hKern32, "CalloutOnFiberStack") !=
-               NULL  //  Export added in 6.3 (8.1), Removed in 10.0.10586
-           && GetProcAddress(hKern32, "SetThreadSelectedCpuSets") ==
-                  NULL;  // Export added in 10.0 (10)
-}
-
 void setWindowDarkModeEnabled(HWND hWnd, bool Enabled)
 {
     if (!hWnd || (!IsWindows10_Only() && !IsWindows11()))
