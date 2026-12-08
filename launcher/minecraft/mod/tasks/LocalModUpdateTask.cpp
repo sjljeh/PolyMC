@@ -29,6 +29,16 @@
 #include <windows.h>
 #endif
 
+namespace
+{
+bool matchesProject(const Metadata::ModStruct& meta,
+                    const ModPlatform::IndexedPack& mod)
+{
+    return meta.isValid() && meta.project_id == mod.addonId &&
+           meta.provider == mod.provider && meta.api_url == mod.apiUrl;
+}
+}  // namespace
+
 LocalModUpdateTask::LocalModUpdateTask(QDir index_dir,
                                        ModPlatform::IndexedPack& mod,
                                        ModPlatform::IndexedVersion& mod_version)
@@ -59,15 +69,13 @@ void LocalModUpdateTask::executeTask()
     {
         old_metadata = Metadata::get(m_index_dir, m_mod.slug);
     }
-    if (!old_metadata.isValid() || old_metadata.mod_id() != m_mod.addonId)
+    if (!matchesProject(old_metadata, m_mod))
     {
         old_metadata = Metadata::get(m_index_dir, m_mod.addonId);
 
         // The same ID on another provider or Modrinth-compatible source is
         // a different project, so it isn't the old version of this one
-        if (old_metadata.isValid() &&
-            (old_metadata.provider != m_mod.provider ||
-             old_metadata.api_url != m_mod.apiUrl))
+        if (!matchesProject(old_metadata, m_mod))
         {
             old_metadata = {};
         }
