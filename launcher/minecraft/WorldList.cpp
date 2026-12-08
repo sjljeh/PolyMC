@@ -241,8 +241,6 @@ QVariant WorldList::data(const QModelIndex& index, int role) const
         return QVariant();
     }
 
-    QLocale locale;
-
     auto& world = worlds[row];
     switch (role)
     {
@@ -259,7 +257,7 @@ QVariant WorldList::data(const QModelIndex& index, int role) const
                     return world.lastPlayed();
 
                 case SizeColumn:
-                    return locale.formattedDataSize(world.bytes());
+                    return QLocale().formattedDataSize(world.bytes());
 
                 default:
                     return QVariant();
