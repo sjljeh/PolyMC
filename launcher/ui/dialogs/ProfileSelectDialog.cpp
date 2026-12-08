@@ -110,12 +110,12 @@ void ProfileSelectDialog::on_buttonBox_accepted()
         m_selected = selected.data(AccountList::PointerRole)
                          .value<MinecraftAccountPtr>();
     }
-    close();
+    accept();
 }
 
 void ProfileSelectDialog::on_buttonBox_rejected()
 {
-    close();
+    reject();
 }
 
 #include "moc_ProfileSelectDialog.cpp"

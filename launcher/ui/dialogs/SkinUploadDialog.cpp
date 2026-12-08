@@ -59,7 +59,7 @@
 
 void SkinUploadDialog::on_buttonBox_rejected()
 {
-    close();
+    reject();
 }
 
 void SkinUploadDialog::on_buttonBox_accepted()
@@ -70,6 +70,7 @@ void SkinUploadDialog::on_buttonBox_accepted()
     SequentialTask skinUpload;
     QString message;
     QMessageBox::Icon icon = QMessageBox::Warning;
+    bool succeeded = false;
 
     do
     {
@@ -149,11 +150,15 @@ void SkinUploadDialog::on_buttonBox_accepted()
         }
         message = tr("Success");
         icon = QMessageBox::Information;
+        succeeded = true;
     } while (0);
 
     CustomMessageBox::selectable(this, tr("Skin Upload"), message, icon)
         ->exec();
-    close();
+    if (succeeded)
+    {
+        accept();
+    }
 }
 
 void SkinUploadDialog::on_skinBrowseBtn_clicked()
