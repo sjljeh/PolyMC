@@ -44,7 +44,7 @@ void GetSkinStep::onRequestDone(QNetworkReply::NetworkError error,
     {
         m_data->minecraftProfile.skin.data = data;
     }
-    emit finished(AccountTaskState::STATE_SUCCEEDED, tr("Got skin"));
+    emit finished(AccountTaskState::STATE_WORKING, tr("Got skin"));
 }
 
 #include "moc_GetSkinStep.cpp"
