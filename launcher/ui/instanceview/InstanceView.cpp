@@ -870,7 +870,7 @@ void InstanceView::setSelection(
         if (itemRect.intersects(rect))
         {
             selectionModel()->select(index, commands);
-            update(itemRect.translated(-offset()));
+            viewport()->update(itemRect);
         }
     }
 }
