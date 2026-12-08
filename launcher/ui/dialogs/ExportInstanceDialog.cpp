@@ -147,6 +147,10 @@ public:
         {
             QFileSystemModel* fsm =
                 qobject_cast<QFileSystemModel*>(sourceModel());
+            if (!fsm)
+            {
+                return {};
+            }
             auto blockedPath = relPath(fsm->filePath(sourceIndex));
             auto cover = blocked.cover(blockedPath);
             if (!cover.isNull())
@@ -175,6 +179,10 @@ public:
             return setFilterState(index, state);
         }
 
+        if (!sourceModel())
+        {
+            return false;
+        }
         QModelIndex sourceIndex = mapToSource(index);
         return QSortFilterProxyModel::sourceModel()->setData(sourceIndex, value,
                                                              role);
