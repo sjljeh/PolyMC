@@ -6,6 +6,7 @@
 #include <QHash>
 #include <QList>
 #include <QMap>
+#include <QMutex>
 #include <QSet>
 #include <QSortFilterProxyModel>
 #include <QString>
@@ -292,6 +293,7 @@ protected:
     QTimer m_watcher_update_timer;
     bool m_is_watching = false;
 
+    QMutex m_update_task_mutex;
     Task::Ptr m_current_update_task = nullptr;
     bool m_scheduled_update = false;
 
