@@ -171,6 +171,20 @@ QString profileInUseFilter(const QString& profile, bool used)
         return profile;
     }
 }
+#if !defined(WIN32) && !defined(_WIN32) && !defined(__WIN32__) && \
+    !defined(__NT__)
+QString quoteDesktopExecArg(QString arg)
+{
+    arg.replace('\r', ' ');
+    arg.replace('\n', ' ');
+    arg.replace('\\', QStringLiteral("\\\\\\\\"));
+    arg.replace('"', QStringLiteral("\\\\\""));
+    arg.replace('`', QStringLiteral("\\\\`"));
+    arg.replace('$', QStringLiteral("\\\\$"));
+    arg.replace('%', QStringLiteral("%%"));
+    return QStringLiteral("\"") + arg + QStringLiteral("\"");
+}
+#endif
 }  // namespace
 
 // WHY: to hold the pre-translation strings together with the T pointer, so it
@@ -2334,28 +2348,57 @@ void MainWindow::on_actionCreateShortcut_triggered()
     auto desktop =
         QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
     auto executable_path = APPLICATION->applicationFilePath();
-    if (APPLICATION->isFlatpak())
-    {
-        executable_path = "flatpak run org.polymc.PolyMC ";
-    }
     auto instId = m_selectedInstance->id();
-    auto icon = APPLICATION->windowIcon();
     auto name = m_selectedInstance->name();
+    QString safeName = FS::RemoveInvalidFilenameChars(name);
+    safeName.replace(QStringLiteral(".."), QStringLiteral("_"));
+    if (safeName.isEmpty())
+    {
+        safeName = QStringLiteral("Instance");
+    }
 #if defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(__NT__)
+    QString escapedInstId = instId;
+    escapedInstId.replace('"', QStringLiteral("\\\""));
+    QString shortcutPath = QDir::toNativeSeparators(
+        FS::PathCombine(desktop, QStringLiteral("Launch %1.lnk").arg(safeName)));
     createLink(
-        executable_path.toStdWString().c_str(),
-        QString("%1\\Launch %2.lnk").arg(desktop, name).toStdWString().c_str(),
-        QString("Launch instance %1").arg(name).toStdWString().c_str(),
-        QString("-l %2").arg(instId).toStdWString().c_str());
+        QDir::toNativeSeparators(executable_path).toStdWString().c_str(),
+        shortcutPath.toStdWString().c_str(),
+        QStringLiteral("Launch instance %1").arg(name).toStdWString().c_str(),
+        QStringLiteral("-l \"%1\"").arg(escapedInstId).toStdWString().c_str());
 #else
-    QFile shortcut_file(QString("%1/Launch %2.desktop").arg(desktop, instId));
+    QString safeInstId = FS::RemoveInvalidFilenameChars(instId);
+    safeInstId.replace(QStringLiteral(".."), QStringLiteral("_"));
+    if (safeInstId.isEmpty())
+    {
+        safeInstId = safeName;
+    }
+    QString execCmd = APPLICATION->isFlatpak()
+                          ? QStringLiteral("flatpak run org.polymc.PolyMC")
+                          : quoteDesktopExecArg(executable_path);
+    QString desktopName = name;
+    desktopName.replace('\r', ' ').replace('\n', ' ');
+    QString iconName = BuildConfig.LAUNCHER_DESKTOPFILENAME;
+    if (iconName.endsWith(QStringLiteral(".desktop")))
+    {
+        iconName.chop(8);
+    }
+
+    QFile shortcut_file(FS::PathCombine(
+        desktop, QStringLiteral("Launch %1.desktop").arg(safeInstId)));
     if (shortcut_file.open(QFile::WriteOnly | QFile::Truncate))
     {
         QTextStream out(&shortcut_file);
         out << "[Desktop Entry]\n"
             << "Type=Application\n"
-            << "Exec=" << executable_path << " -l " << instId << " %U\n"
+            << "Name=" << desktopName << "\n"
+            << "Icon=" << iconName << "\n"
+            << "Exec=" << execCmd << " -l " << quoteDesktopExecArg(instId)
+            << " %U\n"
             << "Terminal=false\n";
+        out.flush();
+        shortcut_file.setPermissions(shortcut_file.permissions() |
+                                     QFileDevice::ExeOwner);
     }
     shortcut_file.close();
 #endif
