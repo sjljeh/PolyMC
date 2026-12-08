@@ -34,6 +34,27 @@
 #include <QUrl>
 
 #include <memory>
+#include <utility>
+
+namespace
+{
+
+class FallbackNetJob : public NetJob
+{
+public:
+    using NetJob::NetJob;
+
+    void addFallbackAction(NetAction::Ptr action)
+    {
+        addNetAction(std::move(action));
+        if (isRunning())
+        {
+            ++m_total_size;
+        }
+    }
+};
+
+}  // namespace
 
 bool ModrinthCreationTask::abort()
 {
@@ -335,7 +356,7 @@ bool ModrinthCreationTask::createInstance()
     instance.setName(name());
     instance.saveNow();
 
-    m_files_job = new NetJob(tr("Mod download"), APPLICATION->network());
+    m_files_job = new FallbackNetJob(tr("Mod download"), APPLICATION->network());
 
     // Where the mods are looked up afterwards, decided before downloading
     // takes their URLs
@@ -877,11 +898,24 @@ void ModrinthCreationTask::onFileDownloadFailed()
     auto fallback = std::move(it.value());
     m_fallback_downloads.erase(it);
 
+    if (!fallback.file || fallback.file->downloads.isEmpty() || !m_files_job ||
+        !m_files_job->isRunning())
+    {
+        return;
+    }
+
     auto ndl = Net::Download::makeFile(fallback.file->downloads.dequeue(),
                                        fallback.path);
     ndl->addValidator(new Net::ChecksumValidator(fallback.file->hashAlgorithm,
                                                  fallback.file->hash));
-    m_files_job->addNetAction(ndl);
+    static_cast<FallbackNetJob*>(m_files_job.get())->addFallbackAction(ndl);
+    if (!fallback.file->downloads.isEmpty())
+    {
+        m_fallback_downloads.insert(
+            ndl.get(), {fallback.file, fallback.path, ndl.toWeakRef()});
+        connect(ndl.get(), &NetAction::failed, this,
+                &ModrinthCreationTask::onFileDownloadFailed);
+    }
     if (auto shared = fallback.action.lock())
     {
         shared->succeeded();
