@@ -263,11 +263,17 @@ void Upload::executeTask()
             return;
     }
 
-    if (APPLICATION->capabilities() & Application::SupportsFlame &&
-        request.url().host().contains("api.curseforge.com"))
+    const auto url = request.url();
+    const bool isHttps =
+        url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0;
+    if (APPLICATION->capabilities() & Application::SupportsFlame && isHttps &&
+        url.host().compare(QStringLiteral("api.curseforge.com"),
+                           Qt::CaseInsensitive) == 0)
     {
         request.setRawHeader("x-api-key",
                              APPLICATION->getFlameAPIKey().toUtf8());
+        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                             QNetworkRequest::ManualRedirectPolicy);
     }
     else
     {

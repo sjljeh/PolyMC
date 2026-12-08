@@ -137,12 +137,20 @@ void Download::executeTask()
             return;
     }
 
-    if (APPLICATION->capabilities() & Application::SupportsFlame &&
-        (request.url().host().contains("api.curseforge.com") ||
-         request.url().host().contains("edge.forgecdn.net")))
+    const auto url = request.url();
+    const auto host = url.host();
+    const bool isHttps =
+        url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) == 0;
+    if (APPLICATION->capabilities() & Application::SupportsFlame && isHttps &&
+        (host.compare(QStringLiteral("api.curseforge.com"),
+                      Qt::CaseInsensitive) == 0 ||
+         host.compare(QStringLiteral("edge.forgecdn.net"),
+                      Qt::CaseInsensitive) == 0))
     {
         request.setRawHeader("x-api-key",
                              APPLICATION->getFlameAPIKey().toUtf8());
+        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute,
+                             QNetworkRequest::ManualRedirectPolicy);
     }
     else
     {
