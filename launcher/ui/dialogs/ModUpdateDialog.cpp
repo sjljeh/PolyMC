@@ -583,7 +583,6 @@ QTreeWidgetItem* ModUpdateDialog::appendMod(
         ui->modTreeWidget->setItemWidget(changelog, 0, changelog_area);
     }
 
-    ui->modTreeWidget->addTopLevelItem(item_top);
     return item_top;
 }
 

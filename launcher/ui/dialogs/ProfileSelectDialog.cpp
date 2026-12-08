@@ -47,7 +47,6 @@ ProfileSelectDialog::ProfileSelectDialog(const QString& message, int flags,
     {
         view->setHeaderLabel(tr("Name"));
     }
-    QList<QTreeWidgetItem*> items;
     for (int i = 0; i < m_accounts->count(); i++)
     {
         MinecraftAccountPtr account = m_accounts->at(i);
@@ -65,9 +64,7 @@ ProfileSelectDialog::ProfileSelectDialog(const QString& message, int flags,
         item->setIcon(0, account->getFace());
         item->setData(0, AccountList::PointerRole,
                       QVariant::fromValue(account));
-        items.append(item);
     }
-    view->addTopLevelItems(items);
 
     // Set the message label.
     ui->msgLabel->setVisible(!message.isEmpty());
