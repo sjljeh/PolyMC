@@ -811,6 +811,12 @@ void TranslationsModel::dlGood()
 {
     qDebug() << "Got translation:" << d->m_downloadingTranslation;
 
+    auto lang = findLanguage(d->m_downloadingTranslation);
+    if (lang != decltype(lang){})
+    {
+        lang->updated = true;
+    }
+
     if (d->m_downloadingTranslation == d->m_selectedLanguage)
     {
         selectLanguage(d->m_selectedLanguage);
