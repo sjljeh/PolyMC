@@ -512,6 +512,7 @@ void ModpackListModel::searchRequestAborted()
         modpacks.clear();
         endResetModel();
 
+        searchState = None;
         nextSearchOffset = 0;
         performPaginatedSearch();
     }
