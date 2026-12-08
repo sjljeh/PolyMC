@@ -1696,6 +1696,7 @@ void MainWindow::repopulateAccountsMenu()
         accountMenu->addAction(ui->actionNoAccountsAdded);
         ui->profileMenu->addAction(ui->actionNoAccountsAdded);
         ui->all_actions.append(&ui->actionNoAccountsAdded);
+        ui->actionNoAccountsAdded.retranslate();
     }
     else
     {
