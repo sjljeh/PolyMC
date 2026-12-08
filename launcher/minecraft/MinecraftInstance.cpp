@@ -454,14 +454,11 @@ QStringList MinecraftInstance::extraArguments()
     {
         return list;
     }
-    auto jarMods = getJarMods();
-    if (!jarMods.isEmpty())
+    if (hasJarMods())
     {
         list.append({"-Dfml.ignoreInvalidMinecraftCertificates=true",
                      "-Dfml.ignorePatchDiscrepancies=true"});
     }
-    // getJarMods() gives us new objects that nobody else owns
-    qDeleteAll(jarMods);
     auto addn = m_components->getProfile()->getAddnJvmArguments();
     if (!addn.isEmpty())
     {
@@ -1432,6 +1429,22 @@ std::shared_ptr<GameOptions> MinecraftInstance::gameOptionsModel() const
             new GameOptions(FS::PathCombine(gameRoot(), "options.txt")));
     }
     return m_game_options;
+}
+
+bool MinecraftInstance::hasJarMods() const
+{
+    auto profile = m_components->getProfile();
+    for (const auto& jarmod : profile->getJarMods())
+    {
+        QStringList jar, temp1, temp2, temp3;
+        jarmod->getApplicableFiles(runtimeContext(), jar, temp1, temp2, temp3,
+                                   jarmodsPath().absolutePath());
+        if (!jar.isEmpty())
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 QList<Mod*> MinecraftInstance::getJarMods() const
