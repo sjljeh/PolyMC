@@ -1957,6 +1957,7 @@ void MainWindow::downloadUpdates(GoUpdate::Status status)
             tr("Couldn't create folder for update downloads:\n%1").arg(dlPath),
             QMessageBox::Warning)
             ->show();
+        return;
     }
     GoUpdate::DownloadTask updateTask(APPLICATION->network(), status, dlPath,
                                       &updateDlg);
