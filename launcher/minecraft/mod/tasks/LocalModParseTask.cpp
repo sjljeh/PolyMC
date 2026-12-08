@@ -494,6 +494,12 @@ bool LocalModParseTask::abort()
 
 void LocalModParseTask::executeTask()
 {
+    if (m_aborted)
+    {
+        emitAborted();
+        return;
+    }
+
     switch (m_type)
     {
         case ResourceType::ZIPFILE:
@@ -511,7 +517,7 @@ void LocalModParseTask::executeTask()
 
     if (m_aborted)
     {
-        emit finished();
+        emitAborted();
     }
     else
     {

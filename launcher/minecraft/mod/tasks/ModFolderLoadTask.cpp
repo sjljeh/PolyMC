@@ -73,6 +73,11 @@ void ModFolderLoadTask::executeTask()
     m_mods_dir.refresh();
     for (const auto& entry : m_mods_dir.entryInfoList())
     {
+        if (m_aborted)
+        {
+            emitAborted();
+            return;
+        }
         auto mod = std::make_unique<Mod>(entry);
         const QString id = mod->internal_id();
 
@@ -145,7 +150,7 @@ void ModFolderLoadTask::executeTask()
 
     if (m_aborted)
     {
-        emit finished();
+        emitAborted();
     }
     else
     {
@@ -159,6 +164,10 @@ void ModFolderLoadTask::getFromMetadata(
     m_index_dir.refresh();
     for (const auto& entry : m_index_dir.entryList(QDir::Files))
     {
+        if (m_aborted)
+        {
+            return;
+        }
         auto metadata = Metadata::get(m_index_dir, entry);
 
         if (!metadata.isValid())
