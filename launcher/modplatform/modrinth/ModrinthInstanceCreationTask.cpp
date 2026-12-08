@@ -504,6 +504,7 @@ bool ModrinthCreationTask::parseManifest(const QString& index_path,
 
             auto jsonFiles =
                 Json::requireArray(obj, "files", "modrinth.index.json");
+            const auto source_hosts = sourceHosts();
             bool had_optional = false;
             for (const QJsonValue& fileValue : std::as_const(jsonFiles))
             {
@@ -594,7 +595,7 @@ bool ModrinthCreationTask::parseManifest(const QString& index_path,
                                           .arg(download.toString(), file.path);
                         had_rejected_url = true;
                     }
-                    else if (!isAllowedDownloadUrl(download_url))
+                    else if (!isAllowedDownloadUrl(download_url, source_hosts))
                     {
                         qWarning()
                             << QString(
@@ -613,7 +614,7 @@ bool ModrinthCreationTask::parseManifest(const QString& index_path,
                 // to be one
                 if (file.downloads.isEmpty())
                 {
-                    if (had_rejected_url && sourceHosts().isEmpty())
+                    if (had_rejected_url && source_hosts.isEmpty())
                     {
                         throw JSONValidationError(
                             tr("No allowed download URL found for %1. Only "
@@ -629,7 +630,7 @@ bool ModrinthCreationTask::parseManifest(const QString& index_path,
                                "HTTPS URLs from cdn.modrinth.com, github.com, "
                                "raw.githubusercontent.com, gitlab.com and %2 "
                                "are allowed.")
-                                .arg(file.path, sourceHosts().join(", ")));
+                                .arg(file.path, source_hosts.join(", ")));
                     }
                     throw JSONValidationError(
                         tr("No downloads found for %1").arg(file.path));
@@ -709,13 +710,15 @@ bool ModrinthCreationTask::confirmNonModrinthDownloads()
         return true;
     }
 
+    const auto source_hosts = sourceHosts();
     QStringList entries;
     for (const auto& file : m_files)
     {
         QStringList external_urls;
         for (const auto& url : file.downloads)
         {
-            if (!Modrinth::isModrinthCdnUrl(url) && !isSourceDownloadUrl(url))
+            if (!Modrinth::isModrinthCdnUrl(url) &&
+                !isSourceDownloadUrl(url, source_hosts))
             {
                 external_urls.append(url.toString());
             }
@@ -842,8 +845,14 @@ QStringList ModrinthCreationTask::sourceHosts() const
 
 bool ModrinthCreationTask::isSourceDownloadUrl(const QUrl& url) const
 {
+    return isSourceDownloadUrl(url, sourceHosts());
+}
+
+bool ModrinthCreationTask::isSourceDownloadUrl(
+    const QUrl& url, const QStringList& source_hosts) const
+{
     auto host = url.host().toLower();
-    if (!url.isValid() || !sourceHosts().contains(host))
+    if (!url.isValid() || !source_hosts.contains(host))
     {
         return false;
     }
@@ -856,7 +865,14 @@ bool ModrinthCreationTask::isSourceDownloadUrl(const QUrl& url) const
 
 bool ModrinthCreationTask::isAllowedDownloadUrl(const QUrl& url) const
 {
-    return Modrinth::validateDownloadUrl(url) || isSourceDownloadUrl(url);
+    return isAllowedDownloadUrl(url, sourceHosts());
+}
+
+bool ModrinthCreationTask::isAllowedDownloadUrl(
+    const QUrl& url, const QStringList& source_hosts) const
+{
+    return Modrinth::validateDownloadUrl(url) ||
+           isSourceDownloadUrl(url, source_hosts);
 }
 
 std::optional<Modrinth::Source> ModrinthCreationTask::metadataSource(
