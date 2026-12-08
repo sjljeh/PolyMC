@@ -47,7 +47,6 @@
 #include <QClipboard>
 #include <QKeyEvent>
 #include <QMenu>
-#include <QRegularExpression>
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QDialog>
@@ -207,9 +206,13 @@ public:
         }
         if (role == Qt::DisplayRole || role == Qt::EditRole)
         {
-            QVariant result =
-                sourceModel()->data(mapToSource(proxyIndex), role);
-            return result.toString().remove(QRegularExpression("\\.png$"));
+            QString name =
+                sourceModel()->data(mapToSource(proxyIndex), role).toString();
+            if (name.endsWith(QLatin1String(".png"), Qt::CaseInsensitive))
+            {
+                name.chop(4);
+            }
+            return name;
         }
         if (role == Qt::DecorationRole)
         {
