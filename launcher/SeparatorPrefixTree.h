@@ -31,8 +31,9 @@ public:
         auto sepIndex = path.indexOf(Tseparator);
         if (sepIndex == -1)
         {
-            children[path] = SeparatorPrefixTree(true);
-            return children[path];
+            auto& node = children[path];
+            node.m_contained = true;
+            return node;
         }
         else
         {
