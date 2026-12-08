@@ -107,8 +107,7 @@ void Index::parse(const QJsonObject& obj)
 
 void Index::merge(const std::shared_ptr<Index>& other)
 {
-    const QVector<VersionListPtr> lists =
-        std::dynamic_pointer_cast<Index>(other)->m_lists;
+    const QVector<VersionListPtr>& lists = other->m_lists;
     // initial load, no need to merge
     if (m_lists.isEmpty())
     {

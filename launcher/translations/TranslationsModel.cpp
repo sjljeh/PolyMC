@@ -183,13 +183,11 @@ struct TranslationsModel::Private
     std::unique_ptr<QTranslator> m_qt_translator;
     std::unique_ptr<QTranslator> m_app_translator;
 
-    Net::Download::Ptr m_index_task;
     QString m_downloadingTranslation;
     NetJob::Ptr m_dl_job;
     NetJob::Ptr m_index_job;
     QString m_nextDownload;
 
-    std::unique_ptr<POTranslator> m_po_translator;
     QFileSystemWatcher* watcher;
 
     const QString m_system_locale = QLocale::system().name();
@@ -230,7 +228,6 @@ void TranslationsModel::indexReceived()
 {
     qDebug() << "Got translations index!";
     d->m_index_job.reset();
-    d->m_index_task.reset();
 
     if (d->no_language_set)
     {
@@ -290,7 +287,7 @@ void readIndex(const QString& path, QMap<QString, Language>& languages)
         {
             qCritical() << "Translations Download Failed: index file is of "
                            "unknown format version"
-                        << file_type;
+                        << version;
             return;
         }
         auto langObjs = Json::requireObject(doc, "languages");
@@ -722,9 +719,9 @@ void TranslationsModel::downloadIndex()
     MetaEntryPtr entry =
         APPLICATION->metacache()->resolveEntry("translations", "index_v2.json");
     entry->setStale(true);
-    d->m_index_task = Net::Download::makeCached(
+    auto indexTask = Net::Download::makeCached(
         QUrl(BuildConfig.TRANSLATIONS_BASE_URL + "index_v2.json"), entry);
-    d->m_index_job->addNetAction(d->m_index_task);
+    d->m_index_job->addNetAction(indexTask);
     connect(d->m_index_job.get(), &NetJob::failed, this,
             &TranslationsModel::indexFailed);
     connect(d->m_index_job.get(), &NetJob::succeeded, this,
@@ -826,7 +823,6 @@ void TranslationsModel::indexFailed(QString reason)
 {
     qCritical() << "Translations Index Download Failed:" << reason;
     d->m_index_job.reset();
-    d->m_index_task.reset();
 
     if (d->no_language_set)
     {
