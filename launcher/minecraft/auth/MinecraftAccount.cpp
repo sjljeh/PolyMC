@@ -166,10 +166,13 @@ QPixmap MinecraftAccount::getFace() const
     {
         return QPixmap();
     }
-    QPixmap skin = QPixmap(8, 8);
-    QPainter painter(&skin);
-    painter.drawPixmap(0, 0, skinTexture.copy(8, 8, 8, 8));
-    painter.drawPixmap(0, 0, skinTexture.copy(40, 8, 8, 8));
+    QPixmap skin(8, 8);
+    skin.fill(Qt::transparent);
+    {
+        QPainter painter(&skin);
+        painter.drawPixmap(0, 0, skinTexture, 8, 8, 8, 8);
+        painter.drawPixmap(0, 0, skinTexture, 40, 8, 8, 8);
+    }
     return skin.scaled(64, 64, Qt::KeepAspectRatio);
 }
 
