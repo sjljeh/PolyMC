@@ -221,7 +221,7 @@ void ModUpdateDialog::checkCandidates()
             QStringList warnings = check_task.warnings();
             if (warnings.count())
             {
-                CustomMessageBox::selectable(this, tr("Warnings"),
+                CustomMessageBox::selectable(m_parent, tr("Warnings"),
                                              warnings.join('\n'),
                                              QMessageBox::Warning)
                     ->exec();
@@ -368,7 +368,7 @@ void ModUpdateDialog::onCheckFailed(Mod* mod, QString reason, QUrl recovery)
 
 void ModUpdateDialog::onCheckTaskFailed(QString reason)
 {
-    CustomMessageBox::selectable(this, tr("Error"), reason,
+    CustomMessageBox::selectable(m_parent, tr("Error"), reason,
                                  QMessageBox::Critical)
         ->exec();
 }
@@ -415,7 +415,7 @@ bool ModUpdateDialog::ensureMetadata()
             continue;
         }
 
-        ChooseProviderDialog chooser(this);
+        ChooseProviderDialog chooser(m_parent);
         chooser.setDescription(
             tr("'%1' does not have any metadata yet. We need to generate it in "
                "order to track relevant information on how to update this %2. "
