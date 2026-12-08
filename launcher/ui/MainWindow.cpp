@@ -2001,7 +2001,7 @@ void MainWindow::setCatBackground(bool enabled)
                                QTime(0, 0));  // end at midnight of the 7th
         QDateTime milkStart(QDate(now.date().year(), 6, 1),
                             QTime(0, 0));  // National Dairy Month
-        QDateTime milkEnd(QDate(now.date().year(), 6, 30), QTime(0, 0));
+        QDateTime milkEnd(QDate(now.date().year(), 7, 1), QTime(0, 0));
 
         QString cat = "default";
         QString catStyleOpt =
@@ -2028,7 +2028,7 @@ void MainWindow::setCatBackground(bool enabled)
         {
             cat += "Cattiversary";
         }
-        else if (milkStart >= now || now < milkEnd)
+        else if (milkStart <= now && now < milkEnd)
         {
             cat += "Catmilk";
         }
