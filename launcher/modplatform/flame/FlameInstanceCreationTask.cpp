@@ -598,8 +598,9 @@ bool FlameCreationTask::createInstance()
         {
             if (!result.resolved || result.url.isEmpty())
             {
-                text += QString("%1: <a href='%2'>%2</a><br/>")
-                            .arg(result.fileName, result.websiteUrl);
+                text += QString("%1: <a href=\"%2\">%2</a><br/>")
+                            .arg(result.fileName.toHtmlEscaped(),
+                                 result.websiteUrl.toHtmlEscaped());
                 urls.append(QUrl(result.websiteUrl));
             }
         }
