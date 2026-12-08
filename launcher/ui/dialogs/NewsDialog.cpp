@@ -26,6 +26,7 @@ NewsDialog::NewsDialog(QList<NewsEntryPtr> entries, QWidget* parent)
     auto first_item = ui->articleListWidget->item(0);
     if (!first_item)
     {
+        ui->articleTitleLabel->clear();
         return;
     }
     first_item->setSelected(true);
