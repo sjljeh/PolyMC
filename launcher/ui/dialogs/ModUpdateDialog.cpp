@@ -38,17 +38,37 @@ static ModPlatform::ProviderCapabilities UpdateDialogProviderCaps;
 
 static std::list<Version> mcVersions(BaseInstance* inst)
 {
-    return {static_cast<MinecraftInstance*>(inst)
-                ->getPackProfile()
-                ->getComponent("net.minecraft")
-                ->getVersion()};
+    auto* mc = dynamic_cast<MinecraftInstance*>(inst);
+    if (!mc)
+    {
+        return {};
+    }
+    auto profile = mc->getPackProfile();
+    if (!profile)
+    {
+        return {};
+    }
+    auto component = profile->getComponent("net.minecraft");
+    if (!component)
+    {
+        return {};
+    }
+    return {component->getVersion()};
 }
 
 static ModAPI::ModLoaderTypes mcLoaders(BaseInstance* inst)
 {
-    return {static_cast<MinecraftInstance*>(inst)
-                ->getPackProfile()
-                ->getModLoaders()};
+    auto* mc = dynamic_cast<MinecraftInstance*>(inst);
+    if (!mc)
+    {
+        return {};
+    }
+    auto profile = mc->getPackProfile();
+    if (!profile)
+    {
+        return {};
+    }
+    return profile->getModLoaders();
 }
 
 namespace
