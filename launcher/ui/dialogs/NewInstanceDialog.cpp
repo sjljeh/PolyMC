@@ -198,7 +198,8 @@ void NewInstanceDialog::setSuggestedPack(const QString& name,
 
     if (!task)
     {
-        ui->iconButton->setIcon(APPLICATION->icons()->getIcon("default"));
+        InstIconKey = "default";
+        ui->iconButton->setIcon(APPLICATION->icons()->getIcon(InstIconKey));
         importIcon = false;
     }
 
@@ -216,7 +217,8 @@ void NewInstanceDialog::setSuggestedPack(const QString& name, QString version,
 
     if (!task)
     {
-        ui->iconButton->setIcon(APPLICATION->icons()->getIcon("default"));
+        InstIconKey = "default";
+        ui->iconButton->setIcon(APPLICATION->icons()->getIcon(InstIconKey));
         importIcon = false;
     }
 
@@ -237,6 +239,7 @@ void NewInstanceDialog::setSuggestedIconFromFile(const QString& path,
 
 void NewInstanceDialog::setSuggestedIcon(const QString& key)
 {
+    InstIconKey = key;
     auto icon = APPLICATION->icons()->getIcon(key);
     importIcon = false;
 
