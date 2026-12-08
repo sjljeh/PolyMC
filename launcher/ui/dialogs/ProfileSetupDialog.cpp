@@ -134,6 +134,8 @@ void ProfileSetupDialog::nameEdited(const QString& name)
 {
     if (!ui->nameEdit->hasAcceptableInput())
     {
+        checkStartTimer.stop();
+        queuedCheck.clear();
         setNameStatus(NameStatus::NotSet,
                       tr("Name is too short - must be between 3 and 16 "
                          "characters long."));
@@ -155,7 +157,7 @@ void ProfileSetupDialog::startCheck()
     {
         return;
     }
-    if (queuedCheck.isNull())
+    if (queuedCheck.isEmpty())
     {
         return;
     }
@@ -169,7 +171,9 @@ void ProfileSetupDialog::checkName(const QString& name)
         return;
     }
 
+    checkStartTimer.stop();
     currentCheck = name;
+    queuedCheck.clear();
     isChecking = true;
 
     auto token = m_accountToSetup->accessToken();
@@ -177,7 +181,7 @@ void ProfileSetupDialog::checkName(const QString& name)
     auto url = QString(
                    "https://api.minecraftservices.com/minecraft/profile/name/"
                    "%1/available")
-                   .arg(name);
+                   .arg(currentCheck);
     QNetworkRequest request = QNetworkRequest(url);
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     request.setRawHeader("Accept", "application/json");
@@ -200,16 +204,19 @@ void ProfileSetupDialog::checkFinished(
 
     // The name was changed while it was being checked, so this result is
     // outdated. Don't show it (OK would create the old name), check the current
-    // name instead.
+    // name instead once the debounce timer has elapsed.
     if (currentCheck != ui->nameEdit->text())
     {
         isChecking = false;
-        if (ui->nameEdit->hasAcceptableInput())
+        if (ui->nameEdit->hasAcceptableInput() && !checkStartTimer.isActive())
         {
             startCheck();
         }
         return;
     }
+
+    checkStartTimer.stop();
+    queuedCheck.clear();
 
     if (error == QNetworkReply::NoError)
     {
