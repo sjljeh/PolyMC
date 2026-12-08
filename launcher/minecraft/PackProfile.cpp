@@ -567,6 +567,10 @@ bool PackProfile::remove(const QString id)
 bool PackProfile::customize(int index)
 {
     auto patch = getComponent(index);
+    if (!patch)
+    {
+        return false;
+    }
     if (!patch->isCustomizable())
     {
         qDebug() << "Patch" << patch->getID() << "is not customizable";
@@ -585,6 +589,10 @@ bool PackProfile::customize(int index)
 bool PackProfile::revertToBase(int index)
 {
     auto patch = getComponent(index);
+    if (!patch)
+    {
+        return false;
+    }
     if (!patch->isRevertible())
     {
         qDebug() << "Patch" << patch->getID() << "is not revertible";
