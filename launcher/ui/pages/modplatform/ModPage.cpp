@@ -106,7 +106,7 @@ ModPage::ModPage(ModDownloadDialog* dialog, ModAPI::ResourceType type,
     m_fetch_progress.setFixedHeight(24);
     m_fetch_progress.progressFormat("");
 
-    ui->gridLayout_3->addWidget(&m_fetch_progress, 0, 0, 1,
+    ui->gridLayout_3->addWidget(&m_fetch_progress, 1, 0, 1,
                                 ui->gridLayout_3->columnCount());
 
     ui->packView->setItemDelegate(new ProjectItemDelegate(this));
@@ -364,7 +364,6 @@ void ModPage::updateModVersions(int prev_count)
     {
         ui->versionSelectionBox->addItem(tr("No valid version found!"),
                                          QVariant(-1));
-        ui->modSelectionButton->setText(tr("Cannot select invalid version :("));
     }
 
     updateSelectionButton();
@@ -375,8 +374,17 @@ void ModPage::updateSelectionButton()
     if (!isOpened || selectedVersion < 0)
     {
         ui->modSelectionButton->setEnabled(false);
-        ui->modSelectionButton->setText(
-            tr("Select %1 for download").arg(m_typeString));
+        if (ui->versionSelectionBox->count() == 1 &&
+            ui->versionSelectionBox->currentData().toInt() == -1)
+        {
+            ui->modSelectionButton->setText(
+                tr("Cannot select invalid version :("));
+        }
+        else
+        {
+            ui->modSelectionButton->setText(
+                tr("Select %1 for download").arg(m_typeString));
+        }
         return;
     }
 
